@@ -1,0 +1,37 @@
+preflight ok    appmap CLI 3.203.0 indexes
+preflight ok    JDK 25 at /home/ubuntu/.jdks/jdk-25.0.4.1+1/bin/java
+preflight ok    Java agent 1.30.1
+preflight ok    Python 3.10.12
+preflight ok    81 GB free
+preflight passed 2026-09-21T16:28:15Z
+== base = a8c597da9 committed 2026-09-09 13:12:47 +0000  feat(licensing): take Team capacity from SaaS, with the licence
+6 tests completed, 3 failed
+BUILD SUCCESSFUL in 22s
+  FAIL  twoSignupsRacingForTheLastSeatAdmitOnlyOne                   org.opentest4j.AssertionFailedError: expected: 1 but was: 2
+  pass  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck         
+  FAIL  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind            java.lang.AssertionError: Expecting an empty Optional but was containing value: User()
+  pass  aSignupAtTheLimitIsRefusedAndNothingIsWritten                
+  pass  theLastFreeSeatIsGivenToASignup                              
+  FAIL  aFailedBackupDoesNotUndoTheSignup                            java.lang.IllegalStateException: backup failed
+  aFailedBackupDoesNotUndoTheSignup                       events= 52 sql= 8 insert_users=1 for_update=0 wouldExceedLimit
+  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind       events= 60 sql=11 insert_users=1 for_update=0 wouldExceedLimit
+  aSignupAtTheLimitIsRefusedAndNothingIsWritten           events=118 sql=18 insert_users=1 for_update=0 wouldExceedLimit
+  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck    events= 82 sql=13 insert_users=2 for_update=0 wouldExceedLimit
+  theLastFreeSeatIsGivenToASignup                         events= 54 sql= 9 insert_users=1 for_update=0 wouldExceedLimit
+  twoSignupsRacingForTheLastSeatAdmitOnlyOne              events=118 sql=15 insert_users=2 for_update=0 wouldExceedLimit
+== head = ec1df15b0 committed 2026-09-09 13:14:54 +0000  fix(licensing): stop concurrent signups exceeding the licensed 
+BUILD SUCCESSFUL in 25s
+  pass  twoSignupsRacingForTheLastSeatAdmitOnlyOne                   
+  pass  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck         
+  pass  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind            
+  pass  aSignupAtTheLimitIsRefusedAndNothingIsWritten                
+  pass  theLastFreeSeatIsGivenToASignup                              
+  pass  aFailedBackupDoesNotUndoTheSignup                            
+  aFailedBackupDoesNotUndoTheSignup                       events= 66 sql=11 insert_users=1 for_update=1 lockForUserAdmission afterCommit
+  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind       events= 58 sql= 8 insert_users=1 for_update=1 lockForUserAdmission
+  aSignupAtTheLimitIsRefusedAndNothingIsWritten           events=108 sql=14 insert_users=1 for_update=2 lockForUserAdmission afterCommit
+  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck    events= 90 sql=13 insert_users=2 for_update=1 lockForUserAdmission afterCommit
+  theLastFreeSeatIsGivenToASignup                         events= 60 sql= 9 insert_users=1 for_update=1 lockForUserAdmission afterCommit
+  twoSignupsRacingForTheLastSeatAdmitOnlyOne              events=122 sql=13 insert_users=1 for_update=2 lockForUserAdmission afterCommit
+== traces in /home/ubuntu/repos/stirling-7806-fresh/traces, logs in /home/ubuntu/repos/stirling-7806-fresh/logs
+   compare with: appmap index --appmap-dir traces && appmap query ui --appmap-dir traces

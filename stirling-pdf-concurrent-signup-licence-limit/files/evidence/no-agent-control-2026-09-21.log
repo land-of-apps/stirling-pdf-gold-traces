@@ -1,0 +1,21 @@
+== base = a8c597da9 committed 2026-09-09 13:12:47 +0000 NO AGENT: upstream build.gradle, no appmap plugin, only the test class added
+6 tests completed, 3 failed
+BUILD FAILED in 29s
+0
+no recordings written
+  FAIL  twoSignupsRacingForTheLastSeatAdmitOnlyOne
+  pass  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck
+  FAIL  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind
+  pass  aSignupAtTheLimitIsRefusedAndNothingIsWritten
+  pass  theLastFreeSeatIsGivenToASignup
+  FAIL  aFailedBackupDoesNotUndoTheSignup
+== head = ec1df15b0 committed 2026-09-09 13:14:54 +0000 NO AGENT: upstream build.gradle, no appmap plugin, only the test class added
+BUILD SUCCESSFUL in 20s
+0
+no recordings written
+  pass  twoSignupsRacingForTheLastSeatAdmitOnlyOne
+  pass  anInternalAccountIsAdmittedAtTheLimitWithoutTheCheck
+  pass  aFailureAfterTheRowIsWrittenLeavesNoAccountBehind
+  pass  aSignupAtTheLimitIsRefusedAndNothingIsWritten
+  pass  theLastFreeSeatIsGivenToASignup
+  pass  aFailedBackupDoesNotUndoTheSignup

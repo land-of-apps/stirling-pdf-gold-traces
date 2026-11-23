@@ -1,0 +1,230 @@
+# Gold-traces manifest for the saas subproject (managed by the appmap-gold-traces skill).
+# HOW to record is in `commands`; WHAT to record is in `entries`.
+# Commands run from this file's parent directory, app/saas. Recordings are read from
+# app/saas/appmap.yml's appmap_dir (build/appmap); the JUnit recorder writes them under
+# build/appmap/junit/.
+#
+# The cloud half of the account link. The instance half is recorded separately in
+# app/proprietary/gold_traces: a call that leaves one process appears in the other's recording
+# only as an outbound request, so a question that crosses the link needs a recording on each side.
+
+schema_version: 2
+
+commands:
+  framework: gradle
+  runner: ../../gradlew test
+  # -Pappmap: attach the agent. -PnoSpotless: skip the formatter, which otherwise runs before every
+  # compile and needs a JDK 21+ launcher. -PappmapIgnoreTestFailures: a failing assertion is still
+  # a valid behavioral snapshot; the test task exits 0 so the engine reads the recording.
+  args: -Pappmap -PnoSpotless -PappmapIgnoreTestFailures=true --console=plain
+  record_env:
+    # app/saas is only part of the build in the saas flavor (settings.gradle).
+    STIRLING_FLAVOR: saas
+
+entries:
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/AccountLinkServiceTest.java
+    test_name: AccountLinkServiceTest.register_returnsPlaintextSecretOnce_persistsOnlyHash
+    appmap_path: junit/stirling_software_saas_accountlink_AccountLinkServiceTest_register_returnsPlaintextSecretOnce_persistsOnlyHash.appmap.json
+    summary: "Registering an instance returns the device secret once and stores only its hash."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/AccountLinkServiceTest.java
+    test_name: AccountLinkServiceTest.revoke_owningTeam_setsRevokedAtAndReturnsTrue
+    appmap_path: junit/stirling_software_saas_accountlink_AccountLinkServiceTest_revoke_owningTeam_setsRevokedAtAndReturnsTrue.appmap.json
+    summary: "The owning team can revoke its linked instance, which stamps the revocation."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/AccountLinkServiceTest.java
+    test_name: AccountLinkServiceTest.revoke_otherTeamsInstance_returnsFalseAndDoesNotSave
+    appmap_path: junit/stirling_software_saas_accountlink_AccountLinkServiceTest_revoke_otherTeamsInstance_returnsFalseAndDoesNotSave.appmap.json
+    summary: "A team cannot revoke another team's instance, and nothing is written (refused)."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectControllerTest.java
+    test_name: ConnectControllerTest.prefersTheConfiguredFrontendUrl
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectControllerTest_prefersTheConfiguredFrontendUrl.appmap.json
+    summary: "The link handshake sends the operator to the configured frontend rather than a guessed origin."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.create_storesTheValidatedCallbackAndItsOrigin
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_create_storesTheValidatedCallbackAndItsOrigin.appmap.json
+    summary: "Starting a link stores the callback the instance offered, after validating it."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.approve_bindsTheTeamAndReturnsTheStoredCallback
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_approve_bindsTheTeamAndReturnsTheStoredCallback.appmap.json
+    summary: "Approving a handshake binds it to the approver's team."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.approve_refusesAnApproverFromADifferentTeam
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_approve_refusesAnApproverFromADifferentTeam.appmap.json
+    summary: "An approver from another team cannot approve the handshake (refused)."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.claim_mintsOnceForAnApprovedHandshake
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_claim_mintsOnceForAnApprovedHandshake.appmap.json
+    summary: "The instance collects its device credential exactly once for an approved handshake."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.claim_withTheWrongSecretMintsNothing
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_claim_withTheWrongSecretMintsNothing.appmap.json
+    summary: "A claim with the wrong secret mints no credential (refused)."
+  - feature: instance-auth
+    test_file: src/test/java/stirling/software/saas/accountlink/DeviceCredentialAuthenticationFilterTest.java
+    test_name: DeviceCredentialAuthenticationFilterTest.validCredentialAuthenticatesAsInstanceBoundToTeam
+    appmap_path: junit/stirling_software_saas_accountlink_DeviceCredentialAuthenticationFilterTest_validCredentialAuthenticatesAsInstanceBoundToTeam.appmap.json
+    summary: "A valid device credential authenticates the caller as the instance bound to its team."
+  - feature: instance-auth
+    test_file: src/test/java/stirling/software/saas/accountlink/DeviceCredentialAuthenticationFilterTest.java
+    test_name: DeviceCredentialAuthenticationFilterTest.unknownOrRevokedDeviceDoesNotAuthenticate
+    appmap_path: junit/stirling_software_saas_accountlink_DeviceCredentialAuthenticationFilterTest_unknownOrRevokedDeviceDoesNotAuthenticate.appmap.json
+    summary: "A revoked or unknown device does not authenticate (refused)."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.entitlement_resolvesTeamFromTokenAndMapsSnapshot
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_entitlement_resolvesTeamFromTokenAndMapsSnapshot.appmap.json
+    summary: "The instance entitlement endpoint resolves the team from the device token and maps the billing snapshot onto the wire shape."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.entitlement_degradedMapsToOverLimit
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_entitlement_degradedMapsToOverLimit.appmap.json
+    summary: "A degraded team is reported to the instance as over limit."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.entitlement_uncapped_returnsNullCapUnits
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_entitlement_uncapped_returnsNullCapUnits.appmap.json
+    summary: "No spend cap is expressed as an absent value on the wire, not as a sentinel."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.entitlement_nonInstancePrincipalIsRejected
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_entitlement_nonInstancePrincipalIsRejected.appmap.json
+    summary: "A caller that is not an authenticated instance is refused by the instance surface."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.sync_ingestsCumulativePerCategoryAndReturnsFreshEntitlement
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_sync_ingestsCumulativePerCategoryAndReturnsFreshEntitlement.appmap.json
+    summary: "A usage sync ingests the instance's cumulative counters and answers with a fresh entitlement."
+  - feature: instance-surface
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.whoami_returnsResolvedInstanceAndTeam
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_whoami_returnsResolvedInstanceAndTeam.appmap.json
+    summary: "The instance can ask which instance and team its credential resolves to."
+  - feature: entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementServiceTest.java
+    test_name: EntitlementServiceTest.freeTeam_capIsTheGrantAndSpendIsUsedFromCounter
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementServiceTest_freeTeam_capIsTheGrantAndSpendIsUsedFromCounter.appmap.json
+    summary: "A free team's cap is its monthly grant and its spend comes from the usage counter."
+  - feature: entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementServiceTest.java
+    test_name: EntitlementServiceTest.exhaustedGrantAndNoPrepaid_returnsDegradedWithMinimalGates
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementServiceTest_exhaustedGrantAndNoPrepaid_returnsDegradedWithMinimalGates.appmap.json
+    summary: "An exhausted grant with no prepaid balance degrades the team and closes the gated features."
+  - feature: entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementServiceTest.java
+    test_name: EntitlementServiceTest.invalidate_dropsCacheAndCascadesToBillingService
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementServiceTest_invalidate_dropsCacheAndCascadesToBillingService.appmap.json
+    summary: "Invalidating a team drops the entitlement cache and cascades to billing."
+  - feature: billing
+    test_file: src/test/java/stirling/software/saas/payg/billing/TeamBillingServiceTest.java
+    test_name: TeamBillingServiceTest.subscribed_whenSubscriptionIdPresent
+    appmap_path: junit/stirling_software_saas_payg_billing_TeamBillingServiceTest_subscribed_whenSubscriptionIdPresent.appmap.json
+    summary: "A team with a subscription id is subscribed."
+  - feature: billing
+    test_file: src/test/java/stirling/software/saas/payg/billing/TeamBillingServiceTest.java
+    test_name: TeamBillingServiceTest.notSubscribed_whenNoExtensionRow
+    appmap_path: junit/stirling_software_saas_payg_billing_TeamBillingServiceTest_notSubscribed_whenNoExtensionRow.appmap.json
+    summary: "A team with no extensions row is not subscribed (negative case)."
+  - feature: charging
+    test_file: src/test/java/stirling/software/saas/payg/charge/JobChargeServiceTest.java
+    test_name: JobChargeServiceTest.openProcess_openedSingleFile_classifiesAndWritesShadowRow
+    appmap_path: junit/stirling_software_saas_payg_charge_JobChargeServiceTest_openProcess_openedSingleFile_classifiesAndWritesShadowRow.appmap.json
+    summary: "Opening a job classifies the work and writes the shadow row the charge is later settled against."
+  - feature: charging
+    test_file: src/test/java/stirling/software/saas/payg/charge/JobChargeServiceTest.java
+    test_name: JobChargeServiceTest.close_subscribedTeam_postsMeterEventAfterCommit
+    appmap_path: junit/stirling_software_saas_payg_charge_JobChargeServiceTest_close_subscribedTeam_postsMeterEventAfterCommit.appmap.json
+    summary: "Closing a job for a subscribed team posts the meter event after the transaction commits."
+  - feature: instance-usage
+    test_file: src/test/java/stirling/software/saas/payg/instance/InstanceUsageIngestServiceTest.java
+    test_name: InstanceUsageIngestServiceTest.firstSyncChargesFullCumulativeAndSavesRow
+    appmap_path: junit/stirling_software_saas_payg_instance_InstanceUsageIngestServiceTest_firstSyncChargesFullCumulativeAndSavesRow.appmap.json
+    summary: "The first sync from an instance charges the whole cumulative figure and records it."
+  - feature: instance-usage
+    test_file: src/test/java/stirling/software/saas/payg/instance/InstanceUsageIngestServiceTest.java
+    test_name: InstanceUsageIngestServiceTest.replayIsIgnored
+    appmap_path: junit/stirling_software_saas_payg_instance_InstanceUsageIngestServiceTest_replayIsIgnored.appmap.json
+    summary: "A replayed sync is ignored rather than charged twice (refused)."
+  - feature: supabase-auth
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.validJwtForExistingUserSetsAuthentication
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_validJwtForExistingUserSetsAuthentication.appmap.json
+    summary: "A valid Supabase token authenticates an existing user."
+  - feature: supabase-auth
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.invalidApiKeyTriggers401
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_invalidApiKeyTriggers401.appmap.json
+    summary: "An invalid API key is refused with 401."
+  - feature: team-security
+    test_file: src/test/java/stirling/software/saas/security/TeamSecurityExpressionsTest.java
+    test_name: TeamSecurityExpressionsTest.leaderOfOwnTeamIsLeader
+    appmap_path: junit/stirling_software_saas_security_TeamSecurityExpressionsTest_leaderOfOwnTeamIsLeader.appmap.json
+    summary: "The team-leader expression used by @PreAuthorize recognises a leader of their own team."
+  - feature: wallet
+    test_file: src/test/java/stirling/software/saas/payg/api/PaygWalletControllerTest.java
+    test_name: PaygWalletControllerTest.getWallet_subscribedMember_returnsCapAndBreakdownFromLedger
+    appmap_path: junit/stirling_software_saas_payg_api_PaygWalletControllerTest_getWallet_subscribedMember_returnsCapAndBreakdownFromLedger.appmap.json
+    summary: "A subscribed member's wallet shows the cap and the spend breakdown read from the ledger."
+  - feature: wallet
+    test_file: src/test/java/stirling/software/saas/payg/api/PaygWalletControllerTest.java
+    test_name: PaygWalletControllerTest.updateCap_leaderUpdatesUnitsAndInvalidates
+    appmap_path: junit/stirling_software_saas_payg_api_PaygWalletControllerTest_updateCap_leaderUpdatesUnitsAndInvalidates.appmap.json
+    summary: "A team leader can change the spend cap, which invalidates the entitlement cache."
+  - feature: fleet-usage
+    test_file: src/test/java/stirling/software/saas/usage/SaasFleetUsageControllerTest.java
+    test_name: SaasFleetUsageControllerTest.teamScopedFigures
+    appmap_path: junit/stirling_software_saas_usage_SaasFleetUsageControllerTest_teamScopedFigures.appmap.json
+    summary: "Fleet usage figures are scoped to the caller's team."
+  - feature: metered-billing
+    test_file: src/test/java/stirling/software/saas/billing/service/StripeUsageReportingServiceTest.java
+    test_name: StripeUsageReportingServiceTest.reportsUsageSuccessfully
+    appmap_path: junit/stirling_software_saas_billing_service_StripeUsageReportingServiceTest_reportsUsageSuccessfully.appmap.json
+    summary: "Metered usage is reported to the billing provider over HTTP."
+
+  - feature: supabase-auth
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.validJwtForNewUserTriggersUserCreation
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_validJwtForNewUserTriggersUserCreation.appmap.json
+    summary: "A valid token for a user the cloud has not seen before creates the local user record."
+  - feature: wallet
+    test_file: src/test/java/stirling/software/saas/payg/api/PaygWalletControllerTest.java
+    test_name: PaygWalletControllerTest.getWallet_freeTier_returnsFreeShape
+    appmap_path: junit/stirling_software_saas_payg_api_PaygWalletControllerTest_getWallet_freeTier_returnsFreeShape.appmap.json
+    summary: "A free team's wallet is answered in the free shape, without a ledger breakdown."
+  - feature: charging
+    test_file: src/test/java/stirling/software/saas/payg/charge/JobChargeServiceTest.java
+    test_name: JobChargeServiceTest.markFirstStepFailed_flipsShadowRowAndClosesProcess
+    appmap_path: junit/stirling_software_saas_payg_charge_JobChargeServiceTest_markFirstStepFailed_flipsShadowRowAndClosesProcess.appmap.json
+    summary: "A job that fails on its first step is refunded on the shadow row and closed."
+  - feature: entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementServiceTest.java
+    test_name: EntitlementServiceTest.cacheHit_secondCallSkipsLedgerLookup
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementServiceTest_cacheHit_secondCallSkipsLedgerLookup.appmap.json
+    summary: "The second entitlement read of a team is served from cache and does not touch the ledger."
+  - feature: fleet-usage
+    test_file: src/test/java/stirling/software/saas/usage/SaasFleetUsageControllerTest.java
+    test_name: SaasFleetUsageControllerTest.unauthenticatedIs401
+    appmap_path: junit/stirling_software_saas_usage_SaasFleetUsageControllerTest_unauthenticatedIs401.appmap.json
+    summary: "Fleet usage is refused to an unauthenticated caller."
+  - feature: team-resolution
+    test_file: src/test/java/stirling/software/saas/security/JoinedMemberTeamResolutionDbTest.java
+    test_name: JoinedMemberTeamResolutionDbTest.theUsagePageCountsTheTeamThePersonIsBilledAgainst
+    appmap_path: junit/stirling_software_saas_security_JoinedMemberTeamResolutionDbTest_theUsagePageCountsTheTeamThePersonIsBilledAgainst.appmap.json
+    summary: "The usage page for someone who has joined another team counts the team they are billed against."
+  - feature: team-resolution
+    test_file: src/test/java/stirling/software/saas/security/JoinedMemberTeamResolutionDbTest.java
+    test_name: JoinedMemberTeamResolutionDbTest.bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst
+    appmap_path: junit/stirling_software_saas_security_JoinedMemberTeamResolutionDbTest_bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst.appmap.json
+    summary: "Binding a self-hosted instance is refused to someone who leads only their own home team."
+  - feature: team-resolution
+    test_file: src/test/java/stirling/software/saas/security/JoinedMemberTeamResolutionDbTest.java
+    test_name: JoinedMemberTeamResolutionDbTest.someoneWhoHasNeverJoinedAnotherTeamIsUnaffected
+    appmap_path: junit/stirling_software_saas_security_JoinedMemberTeamResolutionDbTest_someoneWhoHasNeverJoinedAnotherTeamIsUnaffected.appmap.json
+    summary: "The leader of their only team still binds that team, on both revisions."

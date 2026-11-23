@@ -1,0 +1,102 @@
+# AppMap recording for the saas subproject: what is recorded, how deep, and where it lands.
+# The Gradle plugin (build.gradle, `appmap` task) attaches the agent to this subproject's test JVM.
+name: stirling-pdf-saas
+language: java
+# Same directory the Gradle plugin writes to (its default is build/appmap).
+appmap_dir: build/appmap
+packages:
+  # Entry order matters: a `methods` entry that labels a few methods must come before the plain
+  # entry that records the rest of its package.
+
+  # The saas flavor identifies callers by a Supabase-issued token. This filter decides who the
+  # caller is.
+  - path: stirling.software.saas.security
+    methods:
+      - class: SupabaseAuthenticationFilter
+        name: doFilterInternal
+        labels: [security.authentication]
+  # The proprietary filters and licence gate, labeled the same way as in app/proprietary/appmap.yml,
+  # since saas tests run on top of the proprietary classes.
+  - path: stirling.software.proprietary.security.filter
+    methods:
+      - class: JwtAuthenticationFilter
+        name: doFilterInternal
+        labels: [security.authentication]
+      - class: UserAuthenticationFilter
+        name: doFilterInternal
+        labels: [security.authentication]
+      - class: EnterpriseEndpointFilter
+        name: doFilterInternal
+        labels: [license.gate]
+  - path: stirling.software.proprietary.security.config
+    methods:
+      - class: EnterpriseEndpointAspect
+        name: checkEnterpriseAccess
+        labels: [license.gate]
+      - class: PremiumEndpointAspect
+        name: checkPremiumAccess
+        labels: [license.gate]
+  - path: stirling.software.proprietary.security.configuration.ee
+    methods:
+      - class: DynamicLicenseService
+        name: (getCurrentLicense|isRunningProOrHigher|isRunningEE|getLicenseTypeName)
+        labels: [license.gate]
+      - class: LicenseKeyChecker
+        name: (getPremiumLicenseEnabledResult|requireProOrEnterprise)
+        labels: [license.gate]
+
+  # The licence user limit: the service that says how many users the licence allows and whether
+  # one more would exceed it. Every signup path (self-registration, an admin adding a user,
+  # invitations, single sign-on) asks it before creating the account, and the user service asks
+  # it again as the last line of defence.
+  - path: stirling.software.proprietary.service
+    methods:
+      - class: UserLicenseSettingsService
+        name: (wouldExceedLimit|calculateMaxAllowedUsers|getAvailableUserSlots)
+        labels: [license.gate]
+
+  # The application's own code, recorded in full: saas, proprietary, common, and core.
+  - path: stirling.software
+    exclude:
+      # Pure helpers that repeat per call and decide nothing; their callers stay in the recording.
+      - proprietary.mcp.tools.McpToolSupport.stringProperty   # builds one JSON schema property, 12 calls per tools/list
+      - proprietary.failure.FailureKind.labelKeyFor           # enum label lookup, 15 calls per listing
+      - proprietary.failure.FailureKind.genericLabelKey       # same
+      - proprietary.pdf.ua.TaggedContentExtractor$Bounds.accept                 # per-glyph bounds callback, 96 calls per page
+      - proprietary.pdf.ua.TaggedContentExtractor$LineCollector.processTextPosition   # per-glyph text callback, 48 calls per page
+
+  # Spring Security's authorization decisions: the URL-level filter and the method-level
+  # interceptor behind @PreAuthorize.
+  - path: org.springframework.security.web.access.intercept
+    methods:
+      - class: AuthorizationFilter
+        name: doFilter
+        labels: [security.authorization]
+  - path: org.springframework.security.authorization.method
+    methods:
+      - class: AuthorizationManagerBeforeMethodInterceptor
+        name: invoke
+        labels: [security.authorization]
+  # The security filter chain, shallow.
+  - path: org.springframework.security.web
+    shallow: true
+    exclude:
+      - ObservationFilterChainDecorator       # chain plumbing (Spring Security 7): one wrapper call per filter per request, decides nothing
+      - FilterChainProxy$VirtualFilterChain   # the same plumbing when observation is off
+      - firewall                              # request and response wrappers: header enumeration, hundreds of calls
+      - util                                  # request matchers and response wrappers, repetition not structure
+      - servlet.util                          # path pattern matcher plumbing
+      - context                               # security context holder plumbing, no decision
+      - savedrequest                          # request cache, no decision (stateless API)
+      - header.writers                        # five header writers per response, always the same
+      - session.DisableEncodeUrlFilter        # URL encoding switch, no decision
+  # The servlet filters in front of the controllers, shallow.
+  - path: org.springframework.web.filter
+    shallow: true
+    exclude:
+      - OncePerRequestFilter                  # base class wrapper; the subclasses' doFilterInternal is what matters
+      - ServerHttpObservationFilter           # metrics plumbing
+      - CharacterEncodingFilter               # encoding plumbing
+      - RequestContextFilter                  # thread-local plumbing
+      - FormContentFilter                     # form body plumbing
+      - ServletRequestPathFilter              # path parsing plumbing

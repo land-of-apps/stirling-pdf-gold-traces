@@ -1,0 +1,57 @@
+// AppMap recording of this subproject's tests. `../../gradlew test -Pappmap --tests <Class.method>`
+// from this directory attaches the AppMap Java agent to the test JVM and writes one recording per
+// test under build/appmap/junit/ (appmap_dir in appmap.yml, next to this file). Recording is off
+// unless -Pappmap is passed.
+apply plugin: 'com.appland.appmap'
+appmap {
+    configFile = file("$projectDir/appmap.yml")
+    outputDirectory = layout.buildDirectory.dir("appmap").get().asFile
+}
+// The plugin's own `appmap` task extends Gradle's Test task and owns no test classes, so Gradle 9
+// skips it as NO-SOURCE before its action can attach the agent (plugin 1.2.0 predates Gradle 9).
+// So the agent is attached to the real test task here, when -Pappmap is passed. The plugin still
+// supplies the agent jar (its appmapAgent configuration, agent 1.30.1) and appmap-validate-config.
+// The recorded run is never up to date or cached: the build cache would otherwise replay a
+// previous run and write no recordings.
+tasks.named('test', Test).configure {
+    if (project.hasProperty('appmap')) {
+        def agentJar = configurations.named('appmapAgent')
+        def configPath = file("$projectDir/appmap.yml").absolutePath
+        jvmArgumentProviders.add({ ->
+            ["-javaagent:${agentJar.get().singleFile}", "-Dappmap.config.file=${configPath}"]
+        } as CommandLineArgumentProvider)
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
+}
+// A failing assertion is still a valid behavioral snapshot. The gold-traces record command passes
+// -PappmapIgnoreTestFailures so the test task exits 0 and the recording is read; ordinary
+// `gradlew test` runs keep their normal failure semantics.
+tasks.named('test', Test).configure {
+    if (project.hasProperty('appmapIgnoreTestFailures')) {
+        ignoreFailures = true
+    }
+}
+
+bootRun {
+    enabled = false
+}
+
+dependencies {
+    implementation project(':common')
+    implementation project(':proprietary')
+
+    // Markdown -> HTML for rendering versioned legal documents (agreement) to PDF via the
+    // shared FileToPdf/WeasyPrint path in :common. Same library the core Markdown-to-PDF tool uses.
+    implementation "org.commonmark:commonmark:$commonmarkVersion"
+    implementation "org.commonmark:commonmark-ext-gfm-tables:$commonmarkVersion"
+
+    api 'org.springframework.boot:spring-boot-starter-security'
+    api 'org.springframework.boot:spring-boot-starter-data-jpa'
+    api 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    api 'org.springframework.boot:spring-boot-starter-webmvc'
+    api 'org.springframework.boot:spring-boot-starter-aspectj'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation "com.tngtech.archunit:archunit-junit5:${archunitVersion}"
+}

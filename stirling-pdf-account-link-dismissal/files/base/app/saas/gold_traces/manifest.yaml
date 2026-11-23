@@ -1,0 +1,177 @@
+# Gold-traces manifest for the saas subproject (managed by the appmap-gold-traces skill).
+# HOW to record is in `commands`; WHAT to record is in `entries`.
+# Commands run from this file's parent directory, app/saas. Recordings are read from
+# app/saas/appmap.yml's appmap_dir (build/appmap); the JUnit recorder writes them under
+# build/appmap/junit/.
+
+schema_version: 2
+
+commands:
+  framework: gradle
+  # The Gradle wrapper lives two directories up. `-Pappmap` attaches the AppMap agent to this
+  # subproject's test task (see build.gradle). The plugin's own `appmap` task is skipped by
+  # Gradle 9 as NO-SOURCE, so it is not used.
+  runner: ../../gradlew test
+  # -Pappmap: attach the agent. -PnoSpotless: skip the formatter, which otherwise runs before every
+  # compile and needs a JDK 21+ launcher. -PappmapIgnoreTestFailures: a failing assertion is still
+  # a valid behavioral snapshot; the test task exits 0 so the engine reads the recording.
+  args: -Pappmap -PnoSpotless -PappmapIgnoreTestFailures=true --console=plain
+  record_env:
+    # The saas flavor includes app/saas in the build; proprietary builds the same either way.
+    STIRLING_FLAVOR: saas
+
+entries:
+  # Every saas test on BASE is a Mockito unit test: no Spring context, no database, no server.
+  # These are the shape of unit tests by the engine's measure and are kept because they are the
+  # only recordings the suite offers of each saas subsystem. One candidate, the fleet usage
+  # controller's test, was flagged unit-shaped by discover and left out under the skill's rule.
+
+  # Who the caller is: the Supabase token filter, accept and refuse.
+  - feature: supabase-authentication
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.validJwtForExistingUserSetsAuthentication
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_validJwtForExistingUserSetsAuthentication.appmap.json
+    summary: "A valid Supabase token for an existing user is decoded and the caller is authenticated (security.authentication)."
+  - feature: supabase-authentication
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.malformedJwtTriggers401
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_malformedJwtTriggers401.appmap.json
+    summary: "A malformed token is refused with 401 (negative branch)."
+  - feature: supabase-authentication
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterTest.java
+    test_name: SupabaseAuthenticationFilterTest.invalidApiKeyTriggers401
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterTest_invalidApiKeyTriggers401.appmap.json
+    summary: "An unknown API key is refused with 401 (negative branch)."
+  - feature: supabase-authentication
+    test_file: src/test/java/stirling/software/saas/security/SupabaseAuthenticationFilterMoreTest.java
+    test_name: SupabaseAuthenticationFilterMoreTest.anonymousUserUpgradedToWeb
+    appmap_path: junit/stirling_software_saas_security_SupabaseAuthenticationFilterMoreTest_AnonymousFlows_anonymousUserUpgradedToWeb.appmap.json
+    summary: "An anonymous account that signs in with email is upgraded to a web account."
+
+  # Account linking of self-hosted instances to a saas team.
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/AccountLinkControllerTest.java
+    test_name: AccountLinkControllerTest.list_leader_readsOnlyTheCallersTeam
+    appmap_path: junit/stirling_software_saas_accountlink_AccountLinkControllerTest_list_leader_readsOnlyTheCallersTeam.appmap.json
+    summary: "A team leader lists only the linked instances of the caller's own team."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/AccountLinkControllerTest.java
+    test_name: AccountLinkControllerTest.list_nonLeader_returns403
+    appmap_path: junit/stirling_software_saas_accountlink_AccountLinkControllerTest_list_nonLeader_returns403.appmap.json
+    summary: "A team member who is not a leader is refused with 403 (wrong role, negative branch)."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/DeviceCredentialAuthenticationFilterTest.java
+    test_name: DeviceCredentialAuthenticationFilterTest.validCredentialAuthenticatesAsInstanceBoundToTeam
+    appmap_path: junit/stirling_software_saas_accountlink_DeviceCredentialAuthenticationFilterTest_validCredentialAuthenticatesAsInstanceBoundToTeam.appmap.json
+    summary: "A linked instance's device credential is hashed, matched and authenticated as that team's instance."
+  - feature: account-link
+    test_file: src/test/java/stirling/software/saas/accountlink/InstanceControllerTest.java
+    test_name: InstanceControllerTest.entitlement_reportsOnlyAPurchasedAllowance
+    appmap_path: junit/stirling_software_saas_accountlink_InstanceControllerTest_entitlement_reportsOnlyAPurchasedAllowance.appmap.json
+    summary: "A linked instance asks for its entitlement and gets only the purchased allowance."
+
+  # The connect handshake: a self-hosted server asks to be linked to a team, a team leader approves
+  # or refuses, the server collects its credential once. Mockito tests with the repository mocked,
+  # the only recordings the suite offers of this subsystem on BASE. The controller's own test
+  # covers only the authorize URL it builds, so the approve and deny endpoints themselves are not
+  # recorded here.
+  - feature: account-link-connect
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.approve_bindsTheTeamAndReturnsTheStoredCallback
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_approve_bindsTheTeamAndReturnsTheStoredCallback.appmap.json
+    summary: "A leader approves a pending handshake: the request is bound to the leader's team and the stored callback is returned."
+  - feature: account-link-connect
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.approve_refusesAnApproverFromADifferentTeam
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_approve_refusesAnApproverFromADifferentTeam.appmap.json
+    summary: "A handshake pinned to one team is refused when the approver belongs to another (negative branch of approve, same functions as the entry above)."
+  - feature: account-link-connect
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectRequestServiceTest.java
+    test_name: ConnectRequestServiceTest.claim_mintsOnceForAnApprovedHandshake
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectRequestServiceTest_claim_mintsOnceForAnApprovedHandshake.appmap.json
+    summary: "The server collects its device credential once for an approved handshake."
+
+  # Pay-as-you-go: the entitlement guard, the entitlement cache, charging, and the wallet.
+  - feature: payg-entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementGuardTest.java
+    test_name: EntitlementGuardTest.authenticatedUser_degradedAndBillable_returns402
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementGuardTest_authenticatedUser_degradedAndBillable_returns402.appmap.json
+    summary: "A billable request from a team whose entitlement is exhausted is refused with 402 (negative branch)."
+  - feature: payg-entitlement
+    test_file: src/test/java/stirling/software/saas/payg/entitlement/EntitlementServiceTest.java
+    test_name: EntitlementServiceTest.invalidate_dropsCacheAndCascadesToBillingService
+    appmap_path: junit/stirling_software_saas_payg_entitlement_EntitlementServiceTest_invalidate_dropsCacheAndCascadesToBillingService.appmap.json
+    summary: "Invalidating a team's entitlement drops the cached snapshot and recomputes it from the ledger."
+  - feature: payg-charging
+    test_file: src/test/java/stirling/software/saas/payg/filter/PaygChargeInterceptorTest.java
+    test_name: PaygChargeInterceptorTest.afterCompletion_2xx_appendsStepAndRecordsOutputs
+    appmap_path: junit/stirling_software_saas_payg_filter_PaygChargeInterceptorTest_afterCompletion_2xx_appendsStepAndRecordsOutputs.appmap.json
+    summary: "A successful tool request is charged as a step and its outputs are recorded by the interceptor."
+  - feature: payg-charging
+    test_file: src/test/java/stirling/software/saas/payg/filter/PaygBillingParityTest.java
+    test_name: PaygBillingParityTest.aPolicyRunCarriesOneRunIdIntoBothDeploymentsGrouping
+    appmap_path: junit/stirling_software_saas_payg_filter_PaygBillingParityTest_aPolicyRunCarriesOneRunIdIntoBothDeploymentsGrouping.appmap.json
+    summary: "A policy run is grouped under one run id by both the self-hosted and the saas billing paths."
+  - feature: payg-charging
+    test_file: src/test/java/stirling/software/saas/payg/charge/JobChargeServiceTest.java
+    test_name: JobChargeServiceTest.chargeStandalone_subscribedTeam_chargesAndMetersPaidPortion
+    appmap_path: junit/stirling_software_saas_payg_charge_JobChargeServiceTest_chargeStandalone_subscribedTeam_chargesAndMetersPaidPortion.appmap.json
+    summary: "A subscribed team's job is charged and the paid portion is metered to billing."
+  - feature: payg-wallet
+    test_file: src/test/java/stirling/software/saas/payg/api/PaygWalletControllerTest.java
+    test_name: PaygWalletControllerTest.updateCap_leaderUpdatesUnitsAndInvalidates
+    appmap_path: junit/stirling_software_saas_payg_api_PaygWalletControllerTest_updateCap_leaderUpdatesUnitsAndInvalidates.appmap.json
+    summary: "A team leader updates the spending cap and the entitlement cache is invalidated."
+
+  # Roles.
+  - feature: roles
+    test_file: src/test/java/stirling/software/saas/service/UserRoleServiceTest.java
+    test_name: UserRoleServiceTest.setsProRole
+    appmap_path: junit/stirling_software_saas_service_UserRoleServiceTest_UpgradeToPro_setsProRole.appmap.json
+    summary: "Upgrading a user to Pro replaces the role authority."
+
+  # Stage 5 of the review. The drift review of the account-link dismissal change found no baseline
+  # running ConnectController at all: the suite's own test for it covers only the authorize URL it
+  # builds. These drive the decision itself against a real (H2) database, with the team and
+  # membership rows that make someone a leader, positive and negative, on both branches.
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.theTeamLeaderApprovesAHandshakeAndTheRequestIsBoundToTheirTeam
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_theTeamLeaderApprovesAHandshakeAndTheRequestIsBoundToTheirTeam.appmap.json
+    summary: "A team leader approves a new handshake: the leader check passes and the request row is bound to that team (SQL, H2)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.aPlainMemberIsRefusedAndTheRequestIsLeftAlone
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_aPlainMemberIsRefusedAndTheRequestIsLeftAlone.appmap.json
+    summary: "A team member who does not lead the team is refused 403 on approval and the row stays pending (wrong role, negative branch)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.aPlainMemberMayConfirmAReAuthenticationPinnedToTheirOwnTeam
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_aPlainMemberMayConfirmAReAuthenticationPinnedToTheirOwnTeam.appmap.json
+    summary: "A re-authentication pinned to the member's own team needs membership only, so the member confirms it."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.aReAuthenticationPinnedToAnotherTeamIsRefusedWithAConflict
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_aReAuthenticationPinnedToAnotherTeamIsRefusedWithAConflict.appmap.json
+    summary: "A re-authentication pinned to a different team is refused 409 by the service after the membership check passes (negative branch)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.theTeamLeaderDismissesAPendingHandshake
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_theTeamLeaderDismissesAPendingHandshake.appmap.json
+    summary: "A team leader dismisses a pending handshake and the row is marked declined (SQL, H2)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.aPlainMemberCannotDismissAHandshakeEvenForTheirOwnTeam
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_aPlainMemberCannotDismissAHandshakeEvenForTheirOwnTeam.appmap.json
+    summary: "Dismissal needs a leader on both branches: a plain member is refused 403 even for their own team's re-authentication (negative branch)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.someoneWhoBelongsToNoTeamCanNeitherApproveNorDismiss
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_someoneWhoBelongsToNoTeamCanNeitherApproveNorDismiss.appmap.json
+    summary: "A signed-in account with no team is refused 403 on both endpoints (no team, negative branch)."
+  - feature: connect-decision-authority
+    test_file: src/test/java/stirling/software/saas/accountlink/ConnectDecisionAuthorityDbTest.java
+    test_name: ConnectDecisionAuthorityDbTest.theLeaderOfAnUnrelatedTeamCanDismissAHandshakePinnedToAnother
+    appmap_path: junit/stirling_software_saas_accountlink_ConnectDecisionAuthorityDbTest_theLeaderOfAnUnrelatedTeamCanDismissAHandshakePinnedToAnother.appmap.json
+    summary: "The leader of an unrelated team is refused 409 on approval but dismisses the same handshake: dismissal does not read the pinned team."
+

@@ -1,0 +1,328 @@
+# Gold-traces manifest for the proprietary subproject (managed by the appmap-gold-traces skill).
+# HOW to record is in `commands`; WHAT to record is in `entries`.
+# Commands run from this file's parent directory, app/proprietary. Recordings are read from
+# app/proprietary/appmap.yml's appmap_dir (build/appmap); the JUnit recorder writes them under
+# build/appmap/junit/.
+
+schema_version: 2
+
+commands:
+  framework: gradle
+  # The Gradle wrapper lives two directories up. `-Pappmap` attaches the AppMap agent to this
+  # subproject's test task (see build.gradle). The plugin's own `appmap` task is skipped by
+  # Gradle 9 as NO-SOURCE, so it is not used.
+  runner: ../../gradlew test
+  # -Pappmap: attach the agent. -PnoSpotless: skip the formatter, which otherwise runs before every
+  # compile and needs a JDK 21+ launcher. -PappmapIgnoreTestFailures: a failing assertion is still
+  # a valid behavioral snapshot; the test task exits 0 so the engine reads the recording.
+  args: -Pappmap -PnoSpotless -PappmapIgnoreTestFailures=true --console=plain
+  record_env:
+    # The saas flavor includes app/saas in the build; proprietary builds the same either way.
+    STIRLING_FLAVOR: saas
+
+entries:
+  # Security chain of the MCP (model context protocol) server: the one place on BASE where a
+  # project filter chain runs end to end on a live server (Jetty, random port).
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpApiKeyIntegrationTest.java
+    test_name: McpApiKeyIntegrationTest.validApiKeyViaHeader_callsToolsList
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpApiKeyIntegrationTest_validApiKeyViaHeader_callsToolsList.appmap.json
+    summary: "Live server: a valid API key passes the API-key filter and the authorization filter, tools/list is served (HTTP)."
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpApiKeyIntegrationTest.java
+    test_name: McpApiKeyIntegrationTest.noKey_isRejectedWith401
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpApiKeyIntegrationTest_noKey_isRejectedWith401.appmap.json
+    summary: "Live server: no API key, the chain refuses with 401 before any controller (negative branch)."
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpApiKeyIntegrationTest.java
+    test_name: McpApiKeyIntegrationTest.wrongKey_isRejectedWith401
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpApiKeyIntegrationTest_wrongKey_isRejectedWith401.appmap.json
+    summary: "Live server: an unknown API key is looked up and refused with 401 (negative branch)."
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpOAuthIntegrationTest.java
+    test_name: McpOAuthIntegrationTest.validTokenButNoStirlingAccount_isRejectedWith403
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpOAuthIntegrationTest_validTokenButNoStirlingAccount_isRejectedWith403.appmap.json
+    summary: "Live server: a valid OAuth token whose subject has no enabled account is refused with 403 by the binding filter (negative branch)."
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpOAuthIntegrationTest.java
+    test_name: McpOAuthIntegrationTest.expiredToken_isRejected
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpOAuthIntegrationTest_expiredToken_isRejected.appmap.json
+    summary: "Live server: an expired OAuth token is refused by the resource-server chain (negative branch)."
+  - feature: mcp-security-chain
+    test_file: src/test/java/stirling/software/proprietary/mcp/security/McpOAuthIntegrationTest.java
+    test_name: McpOAuthIntegrationTest.oversizedBody_isRejectedWith413
+    appmap_path: junit/stirling_software_proprietary_mcp_security_McpOAuthIntegrationTest_oversizedBody_isRejectedWith413.appmap.json
+    summary: "Live server: an oversized request body is refused with 413 by the size filter (rejected input)."
+
+  # The project's own API-key and login filter, driven with a mock chain. The main security
+  # chain (SecurityConfiguration) has no live-server test on BASE, and the JWT filter's own test
+  # class is @Disabled, so these are the only recordings of the filter that identifies API callers.
+  # Unit-shaped by the engine's measure (a few code objects, no SQL or HTTP); kept because they
+  # drive the accept, refuse-without-credentials and refuse-disabled-user branches.
+  - feature: api-key-filter
+    test_file: src/test/java/stirling/software/proprietary/security/filter/UserAuthenticationFilterTest.java
+    test_name: UserAuthenticationFilterTest.validApiKeyAuthenticates
+    appmap_path: junit/stirling_software_proprietary_security_filter_UserAuthenticationFilterTest_ApiKey_validApiKeyAuthenticates.appmap.json
+    summary: "A valid API key on a protected path is authenticated by the user filter."
+  - feature: api-key-filter
+    test_file: src/test/java/stirling/software/proprietary/security/filter/UserAuthenticationFilterTest.java
+    test_name: UserAuthenticationFilterTest.protectedEndpointReturns401
+    appmap_path: junit/stirling_software_proprietary_security_filter_UserAuthenticationFilterTest_Unauthenticated_protectedEndpointReturns401.appmap.json
+    summary: "No credentials on a protected path: the user filter answers 401 (negative branch)."
+  - feature: api-key-filter
+    test_file: src/test/java/stirling/software/proprietary/security/filter/UserAuthenticationFilterTest.java
+    test_name: UserAuthenticationFilterTest.disabledUserReturns403
+    appmap_path: junit/stirling_software_proprietary_security_filter_UserAuthenticationFilterTest_Authenticated_disabledUserReturns403.appmap.json
+    summary: "An authenticated but disabled account is refused with 403 (negative branch)."
+
+  # Login and session endpoints through MockMvc (the servlet, not the security chain).
+  - feature: login
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/AuthControllerLoginTest.java
+    test_name: AuthControllerLoginTest.loginSucceedsAndGeneratesToken
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_AuthControllerLoginTest_loginSucceedsAndGeneratesToken.appmap.json
+    summary: "Login with a correct password: authentication manager, token issued, landing view resolved (HTTP)."
+  - feature: login
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/AuthControllerLoginTest.java
+    test_name: AuthControllerLoginTest.loginFailsWhenPasswordIncorrect
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_AuthControllerLoginTest_loginFailsWhenPasswordIncorrect.appmap.json
+    summary: "Login with a wrong password is refused and the attempt is counted (negative branch)."
+  - feature: login
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/AuthControllerLoginTest.java
+    test_name: AuthControllerLoginTest.getCurrentUserReturnsUnauthorizedWhenAnonymous
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_AuthControllerLoginTest_getCurrentUserReturnsUnauthorizedWhenAnonymous.appmap.json
+    summary: "The current-user endpoint refuses an anonymous caller with 401 (negative branch)."
+
+  # Persistence, each against a real H2 database (SQL recorded): one trace per store.
+  - feature: storage-encryption
+    test_file: src/test/java/stirling/software/proprietary/storage/crypto/FileEncryptionKeyServiceDbTest.java
+    test_name: FileEncryptionKeyServiceDbTest.activeKekForOwner_roundTripsThroughRealDatabase
+    appmap_path: junit/stirling_software_proprietary_storage_crypto_FileEncryptionKeyServiceDbTest_activeKekForOwner_roundTripsThroughRealDatabase.appmap.json
+    summary: "The active key-encryption key for an owner is created, stored and read back (SQL)."
+  - feature: storage-migration
+    test_file: src/test/java/stirling/software/proprietary/storage/repository/StoredFileMigrationQueriesDbTest.java
+    test_name: StoredFileMigrationQueriesDbTest.swapMainBlob_appliesOnlyWhenStorageKeyStillMatches
+    appmap_path: junit/stirling_software_proprietary_storage_repository_StoredFileMigrationQueriesDbTest_swapMainBlob_appliesOnlyWhenStorageKeyStillMatches.appmap.json
+    summary: "A stored file's blob is swapped only when its storage key is unchanged, a compare-and-set in SQL (negative branch included)."
+  - feature: failure-events
+    test_file: src/test/java/stirling/software/proprietary/failure/FileRunEventStoreDbTest.java
+    test_name: FileRunEventStoreDbTest.teamIsolationIsEnforcedBySql
+    appmap_path: junit/stirling_software_proprietary_failure_FileRunEventStoreDbTest_teamIsolationIsEnforcedBySql.appmap.json
+    summary: "Failure events of one team are invisible to another team's queries, enforced in the SQL (negative branch)."
+  - feature: policy-assets
+    test_file: src/test/java/stirling/software/proprietary/policy/asset/JpaPolicyAssetStoreDbTest.java
+    test_name: JpaPolicyAssetStoreDbTest.findByTeamScopesRowsAndMatchesNullTeam
+    appmap_path: junit/stirling_software_proprietary_policy_asset_JpaPolicyAssetStoreDbTest_findByTeamScopesRowsAndMatchesNullTeam.appmap.json
+    summary: "Policy assets are listed per team, and a null team matches only unowned rows (SQL)."
+  - feature: policy-sources
+    test_file: src/test/java/stirling/software/proprietary/policy/source/JpaSourceDocCounterDbTest.java
+    test_name: JpaSourceDocCounterDbTest.statsBucketDocsByDayAndWindowFromTheDatabase
+    appmap_path: junit/stirling_software_proprietary_policy_source_JpaSourceDocCounterDbTest_statsBucketDocsByDayAndWindowFromTheDatabase.appmap.json
+    summary: "Source document counts are bucketed by day and window in the database (SQL)."
+  - feature: policy-store
+    test_file: src/test/java/stirling/software/proprietary/policy/store/JpaPolicyStoreDbTest.java
+    test_name: JpaPolicyStoreDbTest.seesAnAssetIdMentionedByAStoredPolicy
+    appmap_path: junit/stirling_software_proprietary_policy_store_JpaPolicyStoreDbTest_seesAnAssetIdMentionedByAStoredPolicy.appmap.json
+    summary: "The policy store finds a policy that references an asset id (SQL)."
+  - feature: admin-roster
+    test_file: src/test/java/stirling/software/proprietary/controller/api/AdminSettingsQueryPerfTest.java
+    test_name: AdminSettingsQueryPerfTest.rosterExcludesInternalAccountsAndMasksSecrets
+    appmap_path: junit/stirling_software_proprietary_controller_api_AdminSettingsQueryPerfTest_rosterExcludesInternalAccountsAndMasksSecrets.appmap.json
+    summary: "The admin user roster query leaves out internal accounts and masks secrets (SQL). Its two sibling benchmarks (3.6 MB and 7.8 MB) are repetition and were left out."
+
+  # The failure-events API on a live server (Jetty, random port): binding, status mapping,
+  # team isolation, rejected input.
+  - feature: failure-events
+    test_file: src/test/java/stirling/software/proprietary/failure/FileRunEventHttpIntegrationTest.java
+    test_name: FileRunEventHttpIntegrationTest.bindsTheRequestBodyAndReturnsTheUpdatedRow
+    appmap_path: junit/stirling_software_proprietary_failure_FileRunEventHttpIntegrationTest_Dispatch_bindsTheRequestBodyAndReturnsTheUpdatedRow.appmap.json
+    summary: "Live server: an action on a failure event is bound from the JSON body and the updated row is returned (HTTP)."
+  - feature: failure-events
+    test_file: src/test/java/stirling/software/proprietary/failure/FileRunEventHttpIntegrationTest.java
+    test_name: FileRunEventHttpIntegrationTest.doesNotReturnAnotherTeamsRows
+    appmap_path: junit/stirling_software_proprietary_failure_FileRunEventHttpIntegrationTest_ReadPath_doesNotReturnAnotherTeamsRows.appmap.json
+    summary: "Live server: listing failure events never returns another team's rows (negative branch)."
+  - feature: failure-events
+    test_file: src/test/java/stirling/software/proprietary/failure/FileRunEventHttpIntegrationTest.java
+    test_name: FileRunEventHttpIntegrationTest.rejectsAReportWithNoOperation
+    appmap_path: junit/stirling_software_proprietary_failure_FileRunEventHttpIntegrationTest_Reporting_rejectsAReportWithNoOperation.appmap.json
+    summary: "Live server: a client failure report without an operation is rejected with 400 (rejected input)."
+
+  # User administration through MockMvc: create, duplicate, refused for an anonymous caller.
+  - feature: users
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/UserControllerTest.java
+    test_name: UserControllerTest.registerCreatesUserWhenValid
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_UserControllerTest_registerCreatesUserWhenValid.appmap.json
+    summary: "Registering a new user validates the name, checks the licence seat count and saves (HTTP)."
+  - feature: users
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/UserControllerTest.java
+    test_name: UserControllerTest.registerRejectsExistingUser
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_UserControllerTest_registerRejectsExistingUser.appmap.json
+    summary: "Registering a name that already exists is refused (duplicate, negative branch)."
+  - feature: users
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/UserControllerTest.java
+    test_name: UserControllerTest.listUsersForbiddenForAnonymousCaller
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_UserControllerTest_listUsersForbiddenForAnonymousCaller.appmap.json
+    summary: "Listing users as an anonymous caller is refused with 403 (negative branch)."
+
+  # Invitations through MockMvc: accept, blocked by the licence seat limit, rejected input.
+  - feature: invitations
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/InviteLinkControllerTest.java
+    test_name: InviteLinkControllerTest.acceptInviteCreatesUserWhenEmailProvided
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_InviteLinkControllerTest_acceptInviteCreatesUserWhenEmailProvided.appmap.json
+    summary: "Accepting a valid invite token creates the user and marks the token used (HTTP)."
+  - feature: invitations
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/InviteLinkControllerTest.java
+    test_name: InviteLinkControllerTest.generateInviteLinkBlocksOnLicenseLimit
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_InviteLinkControllerTest_generateInviteLinkBlocksOnLicenseLimit.appmap.json
+    summary: "Generating an invite when the licensed seat count is reached is refused (refused by licence, negative branch)."
+  - feature: invitations
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/InviteLinkControllerTest.java
+    test_name: InviteLinkControllerTest.generateInviteLinkRejectsInvalidEmail
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_InviteLinkControllerTest_generateInviteLinkRejectsInvalidEmail.appmap.json
+    summary: "Generating an invite for a malformed email address is rejected (rejected input)."
+
+  # The licence tier gate. Unit-shaped (one or two classes) but these are the suite's only
+  # recordings of a refusal by licence tier; the endpoint aspects that refuse Enterprise and
+  # Premium endpoints have no test on BASE.
+  - feature: licence-tier
+    test_file: src/test/java/stirling/software/proprietary/security/configuration/ee/LicenseKeyCheckerTest.java
+    test_name: LicenseKeyCheckerTest.requireProOrEnterprise_normalLicense_throwsWithFeatureName
+    appmap_path: junit/stirling_software_proprietary_security_configuration_ee_LicenseKeyCheckerTest_requireProOrEnterprise_normalLicense_throwsWithFeatureName.appmap.json
+    summary: "A feature that needs a Server or Enterprise licence is refused on a Normal licence, naming the feature (license.gate, negative branch)."
+  - feature: licence-tier
+    test_file: src/test/java/stirling/software/proprietary/security/configuration/ee/LicenseKeyCheckerTest.java
+    test_name: LicenseKeyCheckerTest.requireProOrEnterprise_enterpriseLicense_passes
+    appmap_path: junit/stirling_software_proprietary_security_configuration_ee_LicenseKeyCheckerTest_requireProOrEnterprise_enterpriseLicense_passes.appmap.json
+    summary: "The same check passes on an Enterprise licence (license.gate)."
+  - feature: licence-tier
+    test_file: src/test/java/stirling/software/proprietary/cluster/ClusterLicenseGateTest.java
+    test_name: ClusterLicenseGateTest.normalLicense_refusesClusterMode_withActionableMessage
+    appmap_path: junit/stirling_software_proprietary_cluster_ClusterLicenseGateTest_normalLicense_refusesClusterMode_withActionableMessage.appmap.json
+    summary: "Cluster mode refuses to start on a Normal licence (refused by licence tier, negative branch)."
+
+  # The policy automation engine, in memory: a run, a validation refusal, sources and webhooks.
+  - feature: policy-engine
+    test_file: src/test/java/stirling/software/proprietary/policy/engine/PolicyEngineTest.java
+    test_name: PolicyEngineTest.runPolicyExecutesThePolicysPipeline
+    appmap_path: junit/stirling_software_proprietary_policy_engine_PolicyEngineTest_runPolicyExecutesThePolicysPipeline.appmap.json
+    summary: "A stored policy runs its pipeline of steps through the executor, registry and ledger."
+  - feature: policy-engine
+    test_file: src/test/java/stirling/software/proprietary/policy/engine/PolicyValidatorTest.java
+    test_name: PolicyValidatorTest.rejectsAStepBindingToAnotherTeamsAsset
+    appmap_path: junit/stirling_software_proprietary_policy_engine_PolicyValidatorTest_rejectsAStepBindingToAnotherTeamsAsset.appmap.json
+    summary: "A policy that binds a step to another team's asset is rejected by the validator (negative branch)."
+  - feature: policy-sources
+    test_file: src/test/java/stirling/software/proprietary/policy/source/SourceControllerTest.java
+    test_name: SourceControllerTest.creatingAWebhookRevealsItsSecretOnceThenMasks
+    appmap_path: junit/stirling_software_proprietary_policy_source_SourceControllerTest_creatingAWebhookRevealsItsSecretOnceThenMasks.appmap.json
+    summary: "Creating a webhook source reveals its secret once and masks it on later reads."
+  - feature: policy-sources
+    test_file: src/test/java/stirling/software/proprietary/policy/source/SourceControllerTest.java
+    test_name: SourceControllerTest.deletingAReferencedSourceConflicts
+    appmap_path: junit/stirling_software_proprietary_policy_source_SourceControllerTest_deletingAReferencedSourceConflicts.appmap.json
+    summary: "Deleting a source that a policy still references is refused with a conflict (negative branch)."
+  - feature: webhooks
+    test_file: src/test/java/stirling/software/proprietary/policy/webhook/WebhookReceiverControllerTest.java
+    test_name: WebhookReceiverControllerTest.aValidDeliveryIsSpooledAndFiresTheTrigger
+    appmap_path: junit/stirling_software_proprietary_policy_webhook_WebhookReceiverControllerTest_aValidDeliveryIsSpooledAndFiresTheTrigger.appmap.json
+    summary: "A signed webhook delivery is verified, spooled and fires its trigger."
+  - feature: webhooks
+    test_file: src/test/java/stirling/software/proprietary/policy/webhook/WebhookReceiverControllerTest.java
+    test_name: WebhookReceiverControllerTest.aPausedSourceRejectsDeliveries
+    appmap_path: junit/stirling_software_proprietary_policy_webhook_WebhookReceiverControllerTest_aPausedSourceRejectsDeliveries.appmap.json
+    summary: "A delivery to a paused source is rejected (negative branch)."
+
+  # Storage encryption administration through MockMvc.
+  - feature: storage-encryption
+    test_file: src/test/java/stirling/software/proprietary/storage/controller/StorageEncryptionAdminControllerHttpTest.java
+    test_name: StorageEncryptionAdminControllerHttpTest.status_serialisesCountsFingerprintAndKeyRows
+    appmap_path: junit/stirling_software_proprietary_storage_controller_StorageEncryptionAdminControllerHttpTest_status_serialisesCountsFingerprintAndKeyRows.appmap.json
+    summary: "The encryption status endpoint reports counts, the key fingerprint and key rows (HTTP)."
+  - feature: storage-encryption
+    test_file: src/test/java/stirling/software/proprietary/storage/controller/StorageEncryptionAdminControllerHttpTest.java
+    test_name: StorageEncryptionAdminControllerHttpTest.enable_onActiveKey_returns409
+    appmap_path: junit/stirling_software_proprietary_storage_controller_StorageEncryptionAdminControllerHttpTest_enable_onActiveKey_returns409.appmap.json
+    summary: "Enabling a key that is already active is refused with 409 (negative branch)."
+
+  # Audit: the statistics endpoint over a mocked repository, and the event repository's source tagging.
+  - feature: audit
+    test_file: src/test/java/stirling/software/proprietary/controller/api/AuditRestControllerTest.java
+    test_name: AuditRestControllerTest.computesMetrics
+    appmap_path: junit/stirling_software_proprietary_controller_api_AuditRestControllerTest_GetAuditStats_computesMetrics.appmap.json
+    summary: "Audit statistics are computed from the event rows: counts by type, principal and outcome (repository mocked)."
+  - feature: audit
+    test_file: src/test/java/stirling/software/proprietary/config/CustomAuditEventRepositoryTest.java
+    test_name: CustomAuditEventRepositoryTest.sourceIsPopulatedFromMdcAuditSource
+    appmap_path: junit/stirling_software_proprietary_config_CustomAuditEventRepositoryTest_sourceIsPopulatedFromMdcAuditSource.appmap.json
+    summary: "An audit event written while a request is in flight is tagged with the request's audit source."
+
+  # Form detection endpoints through MockMvc: rejected input on both controllers.
+  - feature: signatures
+    test_file: src/test/java/stirling/software/proprietary/controller/api/SignatureControllerTest.java
+    test_name: SignatureControllerTest.saveSignatureForbidsSharedScopeForNonAdmin
+    appmap_path: junit/stirling_software_proprietary_controller_api_SignatureControllerTest_saveSignatureForbidsSharedScopeForNonAdmin.appmap.json
+    summary: "A non-admin saving a signature in the shared scope is refused (wrong role, negative branch)."
+  - feature: signing-workflow
+    test_file: src/test/java/stirling/software/proprietary/workflow/controller/WorkflowParticipantValidateCertificateTest.java
+    test_name: WorkflowParticipantValidateCertificateTest.invalidToken_returns403
+    appmap_path: junit/stirling_software_proprietary_workflow_controller_WorkflowParticipantValidateCertificateTest_invalidToken_returns403.appmap.json
+    summary: "A participant with an invalid signing-session token is refused with 403 (negative branch)."
+  - feature: signing-workflow
+    test_file: src/test/java/stirling/software/proprietary/workflow/controller/WorkflowParticipantValidateCertificateTest.java
+    test_name: WorkflowParticipantValidateCertificateTest.validCertificate_returns200WithValidTrue
+    appmap_path: junit/stirling_software_proprietary_workflow_controller_WorkflowParticipantValidateCertificateTest_validCertificate_returns200WithValidTrue.appmap.json
+    summary: "A participant's valid certificate is accepted (HTTP)."
+  - feature: signing-workflow
+    test_file: src/test/java/stirling/software/proprietary/workflow/controller/CertificateValidationIntegrationTest.java
+    test_name: CertificateValidationIntegrationTest.wrongPassword_returnsValidFalseWithErrorMessage
+    appmap_path: junit/stirling_software_proprietary_workflow_controller_CertificateValidationIntegrationTest_wrongPassword_returnsValidFalseWithErrorMessage.appmap.json
+    summary: "A real PKCS12 keystore with the wrong password is reported invalid with a message (negative branch)."
+  - feature: pdf-accessibility
+    test_file: src/test/java/stirling/software/proprietary/service/ua/PdfUaHttpEndpointTest.java
+    test_name: PdfUaHttpEndpointTest.missingFileIsRejected
+    appmap_path: junit/stirling_software_proprietary_service_ua_PdfUaHttpEndpointTest_missingFileIsRejected.appmap.json
+    summary: "The PDF/UA conversion endpoint rejects a request with no file (rejected input)."
+  - feature: pdf-accessibility
+    test_file: src/test/java/stirling/software/proprietary/service/ua/PdfUaHttpEndpointTest.java
+    test_name: PdfUaHttpEndpointTest.reportEndpointResponds
+    appmap_path: junit/stirling_software_proprietary_service_ua_PdfUaHttpEndpointTest_reportEndpointResponds.appmap.json
+    summary: "The accessibility report endpoint parses a real PDF's tagged structure and answers (HTTP). Two per-glyph callbacks are excluded in appmap.yml."
+  - feature: tessdata
+    test_file: src/test/java/stirling/software/proprietary/security/controller/api/UIDataTessdataControllerTest.java
+    test_name: UIDataTessdataControllerTest.downloadTessdataLanguages_blocksPathTraversal
+    appmap_path: junit/stirling_software_proprietary_security_controller_api_UIDataTessdataControllerTest_downloadTessdataLanguages_blocksPathTraversal.appmap.json
+    summary: "A language name that tries to escape the tessdata directory is refused (rejected input)."
+  - feature: rate-limiting
+    test_file: src/test/java/stirling/software/proprietary/security/filter/UserBasedRateLimitingFilterTest.java
+    test_name: UserBasedRateLimitingFilterTest.keysShareOnePerUserBucket
+    appmap_path: junit/stirling_software_proprietary_security_filter_UserBasedRateLimitingFilterTest_keysShareOnePerUserBucket.appmap.json
+    summary: "Requests under two API keys of one user draw from that user's single rate-limit bucket."
+  # Stage 5 (this pull request): what an Enterprise-licensed self-hosted instance writes into its
+  # own usage ledger, on real Postgres (Testcontainers) through the production gate and
+  # interceptor. Four of these five fail on BASE by design: before the change Enterprise work was
+  # not recorded at all.
+  - feature: enterprise-local-metering
+    test_file: src/test/java/stirling/software/proprietary/accountlink/EnterpriseUsageLedgerDbTest.java
+    test_name: EnterpriseUsageLedgerDbTest.enterpriseWorkIsWrittenIntoTheInstancesOwnLedger
+    appmap_path: junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_enterpriseWorkIsWrittenIntoTheInstancesOwnLedger.appmap.json
+    summary: "One billable request on an Enterprise instance: the gate lets it through and the local ledger is asked to record a unit (real Postgres)."
+  - feature: enterprise-local-metering
+    test_file: src/test/java/stirling/software/proprietary/accountlink/EnterpriseUsageLedgerDbTest.java
+    test_name: EnterpriseUsageLedgerDbTest.everyEnterpriseRequestIsCounted
+    appmap_path: junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_everyEnterpriseRequestIsCounted.appmap.json
+    summary: "Three billable Enterprise requests: the ledger's upsert adds to one row per category rather than inserting three."
+  - feature: enterprise-local-metering
+    test_file: src/test/java/stirling/software/proprietary/accountlink/EnterpriseUsageLedgerDbTest.java
+    test_name: EnterpriseUsageLedgerDbTest.whatEnterpriseSpentIsStillSpentWhenTheLicenceLapses
+    appmap_path: junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_whatEnterpriseSpentIsStillSpentWhenTheLicenceLapses.appmap.json
+    summary: "An Enterprise instance spends its whole free allowance, then stops being Enterprise: the gate refuses the next billable request."
+  - feature: enterprise-local-metering
+    test_file: src/test/java/stirling/software/proprietary/accountlink/EnterpriseUsageLedgerDbTest.java
+    test_name: EnterpriseUsageLedgerDbTest.twoRequestsFinishingAtTheSameMomentAreBothCounted
+    appmap_path: junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_twoRequestsFinishingAtTheSameMomentAreBothCounted.appmap.json
+    summary: "Two Enterprise requests accruing at once against real Postgres: neither unit is lost to the other's write."
+  - feature: enterprise-local-metering
+    test_file: src/test/java/stirling/software/proprietary/accountlink/EnterpriseUsageLedgerDbTest.java
+    test_name: EnterpriseUsageLedgerDbTest.aManualToolCostsAnEnterpriseInstanceNothing
+    appmap_path: junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_aManualToolCostsAnEnterpriseInstanceNothing.appmap.json
+    summary: "A manual tool on an Enterprise instance: allowed, and the ledger is left alone (negative branch of metering)."
