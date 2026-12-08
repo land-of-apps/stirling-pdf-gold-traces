@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "One licensed seat is left",
+   "sub": "The licence allows N users; N-1 exist"
+  },
+  {
+   "title": "Two people sign up at the same moment",
+   "sub": "Both requests reach UserService.saveUserCore"
+  },
+  {
+   "title": "Each one counts the users before the other has written",
+   "sub": "select count(*) from users: both see N-1",
+   "tone": "bad"
+  },
+  {
+   "title": "Both are admitted",
+   "sub": "Two insert into users: N+1 accounts on an N-seat licence",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What each signup sees",
+  "value": "Account created",
+  "sub": "Each request passed the licence check",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Over the licence",
+  "sub": "One more user than the licence allows",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test twoSignupsRacingForTheLastSeatAdmitOnlyOne on BASE a8c597da95 and HEAD ec1df15b05 (PR 7806), which forces the two signups to interleave."
+}

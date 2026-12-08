@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "A re-sign-in request is pinned to team A",
+   "sub": "The server is already bound to team A"
+  },
+  {
+   "title": "A member of team B opens the connect page",
+   "sub": "ConnectRequestService.lookup works out the new 'may approve' field"
+  },
+  {
+   "title": "The field asks only: is this person in a team?",
+   "sub": "Yes, so may approve = true",
+   "tone": "bad"
+  },
+  {
+   "title": "They press Connect",
+   "sub": "The approve endpoint also checks the team is A: it is not, so it refuses (409)",
+   "tone": "good"
+  }
+ ],
+ "looks": {
+  "title": "What the page shows",
+  "value": "Connect server",
+  "sub": "An enabled approve button",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Refused (409)",
+  "sub": "\"Signed in to a different account\"; the account switch was not offered",
+  "tone": "bad"
+ },
+ "caption": "From the recorded tests on HEAD c7334fa9ed (PR 7960). These tests are new with the change, so both diagrams are from HEAD: the right team, then another team."
+}

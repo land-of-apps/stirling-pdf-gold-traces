@@ -1,0 +1,91 @@
+{
+ "summary": "On the hosted service, a team's seat number meant two things: seats bought, and a default of one for a team that bought nothing. On BASE, a self-hosted server linked to a one-person cloud account took that default of one as its user limit and locked the server down to a single user. PR 7932 gives the number one meaning, treats 'bought nothing' as the free allowance of five, and lets a linked server keep the larger of its own limit and the hosted answer. **Licensing, data meaning, web requests.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A person with a solo cloud account links their server",
+    "sub": "Their personal team has bought no seats"
+   },
+   {
+    "title": "The hosted service reports max_seats = 1",
+    "sub": "1 is the row's default, not a purchase",
+    "tone": "bad"
+   },
+   {
+    "title": "The server takes 1 as its user limit",
+    "sub": "calculateMaxAllowedUsers uses the hosted number",
+    "tone": "bad"
+   },
+   {
+    "title": "Other people on the server are over the limit",
+    "sub": ""
+   }
+  ],
+  "looks": {
+   "title": "What the owner expects",
+   "value": "Same server",
+   "sub": "Linking should not shrink it",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Limit of 1 user",
+   "sub": "The server is locked down to its owner",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test aSoloCloudAccountDoesNotLockTheInstanceDownToItself on BASE e1f94f711d and HEAD c6a373ad33 (PR 7932)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_service_UserLimitFromASmallLinkedTeamDbTest_aSoloCloudAccountDoesNotLockTheInstanceDownToItself.appmap.json",
+   "caption": "**Before** (BASE `e1f94f711d`): the entitlement from the hosted service says one seat, and the server's limit becomes one. The test fails.",
+   "notes": {
+    "keep": [
+     "calculateMaxAllowedUsers",
+     "current",
+     "fetchEntitlement"
+    ],
+    "title": "Before PR 7932 (BASE e1f94f711d)",
+    "subtitle": "A team that bought nothing reports one seat; the server takes it.",
+    "pageTitle": "Before PR 7932 (BASE e1f94f711d)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "calculateMaxAllowedUsers",
+      "kind": "error",
+      "lines": [
+       "User limit becomes 1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_service_UserLimitFromASmallLinkedTeamDbTest_aSoloCloudAccountDoesNotLockTheInstanceDownToItself.appmap.json",
+   "caption": "**After** (HEAD `c6a373ad33`): the same calls, but 'bought nothing' now means the free allowance, and the server keeps the larger of its own limit and the hosted one.",
+   "notes": {
+    "keep": [
+     "calculateMaxAllowedUsers",
+     "current",
+     "fetchEntitlement"
+    ],
+    "title": "After PR 7932 (HEAD c6a373ad33)",
+    "subtitle": "The server keeps the larger of its own limit and the hosted one.",
+    "pageTitle": "After PR 7932 (HEAD c6a373ad33)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "calculateMaxAllowedUsers",
+      "kind": "ok",
+      "lines": [
+       "Own limit kept"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

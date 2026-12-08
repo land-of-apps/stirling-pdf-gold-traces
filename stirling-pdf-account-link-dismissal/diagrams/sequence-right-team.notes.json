@@ -1,0 +1,66 @@
+{
+ "title": "Member of the pinned team (HEAD c7334fa9ed)",
+ "subtitle": "The page offers approval and the endpoint accepts it.",
+ "pageTitle": "Stirling connect right team",
+ "setup": false,
+ "notes": [
+  {
+   "end": "approve#1",
+   "kind": "ok",
+   "lines": [
+    "Page and endpoint agree"
+   ]
+  }
+ ],
+ "hide": [
+  "deny",
+  "deny#1",
+  "findByRequestId",
+  "findByRequestId#1",
+  "findByRequestId#2",
+  "findByRequestIdForUpdate",
+  "findByRequestIdForUpdate#1",
+  "findByTeamIdAndUserId",
+  "findByTeamIdAndUserId#1",
+  "findByTeamIdAndUserId#2",
+  "findByUsername",
+  "findByUsername#1",
+  "findByUsername#2",
+  "findByUsername#3",
+  "findByUsername#4",
+  "getCurrentUser",
+  "getCurrentUser#1",
+  "getCurrentUser#2",
+  "getCurrentUser#3",
+  "getCurrentUser#4",
+  "isExpired",
+  "isExpired#1",
+  "isExpired#2",
+  "isExpired#3",
+  "isLeader",
+  "isLeader#1",
+  "isLeader#2",
+  "lookup#2",
+  "resolve",
+  "resolve#1",
+  "resolve#2",
+  "resolveMember#2",
+  "sql:insert into account_link_connect_request (approved_at,approved_by_user_id,callback_origin,callback_url,claim_secret_hash,consumed_at,created_at,expires_at,mode,name,nonce,request_id,requester_ip,status,team_id,id) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,default)",
+  "sql:select cr1_0.id,cr1_0.approved_at,cr1_0.approved_by_user_id,cr1_0.callback_origin,cr1_0.callback_url,cr1_0.claim_secret_hash,cr1_0.consumed_at,cr1_0.created_at,cr1_0.expires_at,cr1_0.mode,cr1_0.name,cr1_0.nonce,cr1_0.request_id,cr1_0.requester_ip,cr1_0.status,cr1_0.team_id from account_link_connect_request cr1_0 where cr1_0.request_id=?",
+  "sql:select cr1_0.id,cr1_0.approved_at,cr1_0.approved_by_user_id,cr1_0.callback_origin,cr1_0.callback_url,cr1_0.claim_secret_hash,cr1_0.consumed_at,cr1_0.created_at,cr1_0.expires_at,cr1_0.mode,cr1_0.name,cr1_0.nonce,cr1_0.request_id,cr1_0.requester_ip,cr1_0.status,cr1_0.team_id from account_link_connect_request cr1_0 where cr1_0.request_id=? for update",
+  "sql:select tm1_0.membership_id,tm1_0.accepted_at,tm1_0.cap_units,tm1_0.created_at,tm1_0.invited_at,tm1_0.invited_by_user_id,tm1_0.role,tm1_0.team_id,tm1_0.updated_at,tm1_0.user_id from team_memberships tm1_0 where tm1_0.team_id=? and tm1_0.user_id=?",
+  "sql:select u1_0.user_id,u1_0.api_key,u1_0.authenticationtype,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.force_password_change,u1_0.has_completed_initial_setup,u1_0.is_first_login,u1_0.oauth_grandfathered,u1_0.password,u1_0.role_name,u1_0.sso_provider,u1_0.sso_provider_id,u1_0.supabase_auth_id,u1_0.team_id,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.username=?",
+  "sql:update users set api_key=?,authenticationtype=?,email=?,enabled=?,force_password_change=?,has_completed_initial_setup=?,is_first_login=?,oauth_grandfathered=?,password=?,role_name=?,sso_provider=?,sso_provider_id=?,supabase_auth_id=?,team_id=?,updated_at=?,username=? where user_id=?",
+  "teamId",
+  "teamId#1",
+  "teamId#2",
+  "teamId#3",
+  "teamId#4",
+  "teamId#5",
+  "teamId#6"
+ ],
+ "laneLabels": {},
+ "expand": [
+  "package:stirling/software/saas/accountlink"
+ ]
+}

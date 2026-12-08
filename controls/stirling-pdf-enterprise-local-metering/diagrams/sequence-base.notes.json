@@ -1,0 +1,48 @@
+{
+ "title": "Before PR 7994 (BASE 131489a8df)",
+ "subtitle": "Enterprise requests pass, and none is recorded.",
+ "pageTitle": "Before PR 7994 (BASE 131489a8df)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "afterCompletion",
+   "kind": "error",
+   "lines": [
+    "Returns early: nothing recorded"
+   ]
+  }
+ ],
+ "hide": [
+  "afterCompletion#2",
+  "afterCompletion#3",
+  "balance",
+  "balance#1",
+  "categorize",
+  "categorize#1",
+  "categorize#2",
+  "categorize#3",
+  "classify",
+  "classify#1",
+  "classify#2",
+  "classify#3",
+  "currentPeriod",
+  "currentPeriod#1",
+  "evaluate#2",
+  "evaluate#3",
+  "invoke",
+  "invoke#1",
+  "invoke#2",
+  "invoke#3",
+  "preHandle#2",
+  "preHandle#3",
+  "sql:insert into account_link_free_tier_period (anchor_at,period_start,updated_at,id) values (?,?,?,?)",
+  "sql:select ftp1_0.id,ftp1_0.anchor_at,ftp1_0.period_start,ftp1_0.updated_at from account_link_free_tier_period ftp1_0 where ftp1_0.id=?",
+  "sql:select ftuc1_0.category,sum(ftuc1_0.cumulative_units) from account_link_free_tier_usage ftuc1_0 where ftuc1_0.period_start=? group by ftuc1_0.category",
+  "sumUnitsByCategory",
+  "sumUnitsByCategory#1"
+ ],
+ "laneLabels": {},
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

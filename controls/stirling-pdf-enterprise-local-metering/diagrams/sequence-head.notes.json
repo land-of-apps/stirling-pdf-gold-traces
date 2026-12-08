@@ -1,0 +1,71 @@
+{
+ "title": "After PR 7994 (HEAD 1a185c4668)",
+ "subtitle": "Each Enterprise request is costed and written to the local ledger.",
+ "pageTitle": "After PR 7994 (HEAD 1a185c4668)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "accrue#1",
+   "kind": "ok",
+   "lines": [
+    "Recorded in the local ledger"
+   ]
+  }
+ ],
+ "hide": [
+  "balance",
+  "balance#1",
+  "categorize",
+  "categorize#1",
+  "categorize#2",
+  "categorize#3",
+  "classify",
+  "classify#1",
+  "classify#2",
+  "classify#3",
+  "currentPeriod",
+  "currentPeriod#1",
+  "currentPeriod#2",
+  "currentPeriod#3",
+  "currentPeriod#4",
+  "currentPeriodStart",
+  "currentPeriodStart#1",
+  "currentPeriodStart#2",
+  "currentPeriodStart#3",
+  "evaluate#2",
+  "evaluate#3",
+  "invoke#1",
+  "invoke#10",
+  "invoke#11",
+  "invoke#2",
+  "invoke#4",
+  "invoke#5",
+  "invoke#7",
+  "invoke#9",
+  "preHandle#2",
+  "preHandle#3",
+  "rawUnits",
+  "rawUnits#1",
+  "rawUnits#2",
+  "rawUnits#3",
+  "sql:insert into account_link_free_tier_period (anchor_at,period_start,updated_at,id) values (?,?,?,?)",
+  "sql:insert into account_link_free_tier_usage (category,cumulative_units,period_start,updated_at) values (?,?,?,?)",
+  "sql:select count(*) from account_link_free_tier_usage ftuc1_0",
+  "sql:select ftp1_0.id,ftp1_0.anchor_at,ftp1_0.period_start,ftp1_0.updated_at from account_link_free_tier_period ftp1_0 where ftp1_0.id=?",
+  "sql:select ftuc1_0.category,sum(ftuc1_0.cumulative_units) from account_link_free_tier_usage ftuc1_0 where ftuc1_0.period_start=? group by ftuc1_0.category",
+  "sumUnitsByCategory",
+  "sumUnitsByCategory#1",
+  "unitsForGroup",
+  "unitsForGroup#1",
+  "unitsForGroup#2",
+  "unitsForGroup#3"
+ ],
+ "laneLabels": {
+  "package:org/springframework/transaction/interceptor": {
+   "sub": "TransactionInterceptor"
+  }
+ },
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

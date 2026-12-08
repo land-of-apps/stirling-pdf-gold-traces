@@ -1,0 +1,36 @@
+{
+ "title": "The default mail setup (finding 1)",
+ "steps": [
+  {
+   "title": "An administrator turns on mail",
+   "sub": "STARTTLS is on by default; no trusted mail host is named"
+  },
+  {
+   "title": "MailConfig builds the mail sender",
+   "sub": "mail.smtp.ssl.trust = * and no server identity check",
+   "tone": "bad"
+  },
+  {
+   "title": "Something on the network answers on the mail port",
+   "sub": "It presents any certificate at all"
+  },
+  {
+   "title": "The client upgrades to TLS and logs in",
+   "sub": "Any certificate is accepted",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the administrator sees",
+  "value": "Encrypted mail",
+  "sub": "STARTTLS is on",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Password goes to anyone",
+  "sub": "The mail password and message reach whoever intercepted",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test theApplicationsOwnSmtpSettingsStillWinOverTheEnvironment, the same on BASE 1b0941c4f4 and HEAD 23727f6520 (PR 7879). The diagrams below show what the PR itself changes."
+}

@@ -1,0 +1,49 @@
+{
+ "title": "After PR 7797 (HEAD 815d655bae)",
+ "subtitle": "The team comes from the account's own team id.",
+ "pageTitle": "After PR 7797 (HEAD 815d655bae)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "resolve",
+   "kind": "ok",
+   "lines": [
+    "Billed team used"
+   ]
+  }
+ ],
+ "hide": [
+  "getCurrentUser",
+  "getCurrentUser#1",
+  "invoke#1",
+  "invoke#2",
+  "invoke#3",
+  "invoke#4",
+  "invoke#5",
+  "invoke#6",
+  "onCreate",
+  "onCreate#1",
+  "onCreate#2",
+  "sql:insert into team_memberships (accepted_at,cap_units,created_at,invited_at,invited_by_user_id,role,team_id,updated_at,user_id) values (?,?,?,?,?,?,?,?,?)",
+  "sql:insert into teams (name) values (?)",
+  "sql:insert into users (api_key,authenticationtype,created_at,email,enabled,force_password_change,has_completed_initial_setup,is_first_login,oauth_grandfathered,password,role_name,sso_provider,sso_provider_id,supabase_auth_id,team_id,updated_at,username) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  "sql:select u1_0.user_id,u1_0.api_key,u1_0.authenticationtype,a1_0.user_id,a1_0.id,a1_0.authority,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.force_password_change,u1_0.has_completed_initial_setup,u1_0.is_first_login,u1_0.oauth_grandfathered,u1_0.password,u1_0.role_name,u1_0.sso_provider,u1_0.sso_provider_id,u1_0.supabase_auth_id,t1_0.team_id,t1_0.name,u1_0.updated_at,u1_0.username from users u1_0 left join authorities a1_0 on u1_0.user_id=a1_0.user_id left join teams t1_0 on t1_0.team_id=u1_0.team_id where u1_0.user_id=?",
+  "sql:update team_memberships tm1_0 set created_at=? where tm1_0.membership_id=?",
+  "teamId#2"
+ ],
+ "laneLabels": {
+  "package:stirling/software/saas/security": {
+   "sub": "JoinedMemberTeamResolutionDbTest, UserTeamResolver"
+  },
+  "package:stirling/software/saas/accountlink": {
+   "sub": "LeaderTeamResolver"
+  },
+  "package:stirling/software/proprietary/security/repository": {
+   "sub": "TeamMembershipRepository"
+  },
+  "package:org/springframework/transaction/interceptor": {
+   "sub": "TransactionInterceptor"
+  }
+ },
+ "expand": []
+}

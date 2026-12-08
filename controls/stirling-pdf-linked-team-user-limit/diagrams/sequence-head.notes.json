@@ -1,0 +1,42 @@
+{
+ "title": "After PR 7872 (HEAD 4795ab975)",
+ "subtitle": "The linked team's seats become the user limit.",
+ "pageTitle": "After PR 7872 (HEAD 4795ab975)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "fetchEntitlement",
+   "kind": "ok",
+   "lines": [
+    "Seat count from the hosted team"
+   ]
+  }
+ ],
+ "hide": [
+  "findCredential",
+  "findCredential#1",
+  "findSettings",
+  "findSettings#1",
+  "findSettings#2",
+  "get",
+  "get#1",
+  "invoke",
+  "invoke#1",
+  "invoke#2",
+  "invoke#3",
+  "invoke#4",
+  "invoke#5",
+  "invoke#6",
+  "invoke#7",
+  "validateSettingsIntegrity",
+  "validateSettingsIntegrity#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/service": {
+   "sub": "UserLicenseSettingsService, UserLimitFromLinkedTeamDbTest"
+  }
+ },
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

@@ -1,6 +1,37 @@
 # Stirling-PDF: Instance usage statistics opened to every licence tier
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+The admin portal shows a card of instance usage figures. On BASE, the server endpoint behind it was marked Enterprise-only, so on every other licence tier the card's request was refused with a 403 on every screen. PR 7959 opens the endpoint to admins on every tier and keeps it admin-only. **Access control, web requests.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `adb8a2f9b9`): the Enterprise check runs before the handler and refuses the admin with a 403.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `3ae2fbefa7`): there is no Enterprise check; `fleetStats` returns the figures to the admin.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and a hosted (SaaS) edition
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

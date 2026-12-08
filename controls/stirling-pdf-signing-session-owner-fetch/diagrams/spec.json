@@ -1,0 +1,91 @@
+{
+ "summary": "When a signing session is finalised, Stirling-PDF loads the session with its participants and then needs the session's owner. On BASE, the query did not load the owner, so reading it after the query returned failed with a LazyInitializationException. PR 7846 adds the owner to the same query. **Resiliency, SQL.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "All signers have signed",
+    "sub": "The session is finalised"
+   },
+   {
+    "title": "findBySessionIdWithParticipants loads the session",
+    "sub": "Participants are fetched, the owner is not",
+    "tone": "bad"
+   },
+   {
+    "title": "Finalisation reads session.owner",
+    "sub": "Outside the query's database session"
+   },
+   {
+    "title": "Hibernate cannot load it now",
+    "sub": "LazyInitializationException",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the owner expects",
+   "value": "Signed document",
+   "sub": "Finalisation completes",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Finalisation fails",
+   "sub": "The owner cannot be read",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test theSessionCanStillNameItsOwnerAfterTheQueryReturns on BASE bcb2b45022 and HEAD 3ab5f55c1e (PR 7846)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_workflow_repository_WorkflowSessionFinalisationFetchDbTest_theSessionCanStillNameItsOwnerAfterTheQueryReturns.appmap.json",
+   "caption": "**Before** (BASE `bcb2b45022`): one query for the session and participants; reading the owner afterwards raises `LazyInitializationException`.",
+   "notes": {
+    "keep": [
+     "findBySessionIdWithParticipants",
+     "sql:select ws1_0",
+     "sql:select a1_0"
+    ],
+    "title": "Before PR 7846 (BASE bcb2b45022)",
+    "subtitle": "The owner is not loaded with the session.",
+    "pageTitle": "Before PR 7846 (BASE bcb2b45022)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "findBySessionIdWithParticipants",
+      "kind": "error",
+      "lines": [
+       "Owner not fetched"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_workflow_repository_WorkflowSessionFinalisationFetchDbTest_theSessionCanStillNameItsOwnerAfterTheQueryReturns.appmap.json",
+   "caption": "**After** (HEAD `3ab5f55c1e`): the same query now joins the owner (and its authorities come back), so the owner can be read after it returns.",
+   "notes": {
+    "keep": [
+     "findBySessionIdWithParticipants",
+     "sql:select ws1_0",
+     "sql:select a1_0"
+    ],
+    "title": "After PR 7846 (HEAD 3ab5f55c1e)",
+    "subtitle": "The owner is fetched in the same query.",
+    "pageTitle": "After PR 7846 (HEAD 3ab5f55c1e)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "findBySessionIdWithParticipants",
+      "kind": "ok",
+      "lines": [
+       "Owner fetched"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

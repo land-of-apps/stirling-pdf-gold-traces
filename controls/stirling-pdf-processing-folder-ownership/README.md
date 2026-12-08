@@ -1,6 +1,37 @@
 # Stirling-PDF: whose files a processing folder is allowed to read
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+Stirling-PDF can process every file that lands in a storage folder. On BASE, a processing source only had to name a folder that existed, so a user could point their automation at somebody else's folder and the background sweep would read that person's files. PR 8031 scopes every read to the folder's owner. **Security, access control, SQL.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `02337baa9d`): the sweep lists the files by folder id alone and claims somebody else's files. The test fails.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `a8c6a902a7`): the folder is looked up by id *and* owner; it is not B's, so the run is refused and no work is picked up.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, app storage
                    (folders of uploaded files per account), and "processing folders" that watch a

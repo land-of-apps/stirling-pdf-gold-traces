@@ -1,6 +1,37 @@
 # Stirling-PDF: The linked-instance CORS wildcard given only to unknown origins
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+A browser only lets a web page call another site if that site's CORS rules allow it. Stirling-PDF's hosted service has paths that linked self-hosted servers read, and on BASE those paths answered every origin with an 'any origin, no credentials' rule, including the hosted portal itself, which then lost its sign-in on those paths. PR 7884 chooses the rule by origin: allow-listed origins keep credentials, and only unknown origins get the wildcard. **Web requests, access control.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `7337fc22c2`): the filter applies the path's wildcard rule to the portal's own origin, so credentials are not allowed. The test fails.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `91cbd9700f`): the filter first checks the origin (`checkOrigin`), finds it on the allow-list, and applies the allow-list rule with credentials.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and a hosted (SaaS) edition
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

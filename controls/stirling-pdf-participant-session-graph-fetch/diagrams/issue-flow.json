@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A signer opens their signing link",
+   "sub": "The endpoint looks them up by share token"
+  },
+  {
+   "title": "findByShareToken loads only the participant",
+   "sub": "The session is left to load later",
+   "tone": "bad"
+  },
+  {
+   "title": "The response is built outside a transaction",
+   "sub": "toResponse reads participant.session"
+  },
+  {
+   "title": "Hibernate cannot load it now",
+   "sub": "LazyInitializationException",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the signer expects",
+  "value": "Document to sign",
+  "sub": "The signing page",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Error page",
+  "sub": "The participant endpoints fail",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test aParticipantTokenOnASingleSignerSessionMapsTheSessionOutsideATransaction on BASE 02b7b17f9f and HEAD 47d3a95220 (PR 7867)."
+}

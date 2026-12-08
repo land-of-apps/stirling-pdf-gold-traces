@@ -1,0 +1,99 @@
+{
+ "summary": "A self-hosted Stirling-PDF server admits only as many accounts as its licence allows. On BASE, two signups arriving at the same moment for the last free seat were both admitted. PR 7806 fixes that with a lock on the licence row. The review also found that a failed backup after a signup is now only logged, where before it failed the signup, which the PR does not mention. **Concurrency, SQL, access control.** Control case (fixed by HEAD), plus one medium undeclared change.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "One licensed seat is left",
+    "sub": "The licence allows N users; N-1 exist"
+   },
+   {
+    "title": "Two people sign up at the same moment",
+    "sub": "Both requests reach UserService.saveUserCore"
+   },
+   {
+    "title": "Each one counts the users before the other has written",
+    "sub": "select count(*) from users: both see N-1",
+    "tone": "bad"
+   },
+   {
+    "title": "Both are admitted",
+    "sub": "Two insert into users: N+1 accounts on an N-seat licence",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What each signup sees",
+   "value": "Account created",
+   "sub": "Each request passed the licence check",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Over the licence",
+   "sub": "One more user than the licence allows",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test twoSignupsRacingForTheLastSeatAdmitOnlyOne on BASE a8c597da95 and HEAD ec1df15b05 (PR 7806), which forces the two signups to interleave."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_security_service_UserAdmissionDbTest_twoSignupsRacingForTheLastSeatAdmitOnlyOne.appmap.json",
+   "caption": "**Before** (BASE `a8c597da95`): both signups count the users and both insert a row. The test fails: two accounts for one seat.",
+   "notes": {
+    "keep": [
+     "saveUserCore#1",
+     "saveUserCore#2",
+     "lockForUserAdmission",
+     "lockSettings",
+     "sql:select count(*) from users",
+     "sql:insert into users"
+    ],
+    "title": "Before PR 7806 (BASE a8c597da95)",
+    "subtitle": "Two signups for the last seat: both counted, both inserted.",
+    "pageTitle": "Stirling signup race BASE",
+    "setup": false,
+    "notes": [
+     {
+      "end": "saveUserCore#2",
+      "kind": "error",
+      "lines": [
+       "Second signup also admitted",
+       "One account over the licence"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_security_service_UserAdmissionDbTest_twoSignupsRacingForTheLastSeatAdmitOnlyOne.appmap.json",
+   "caption": "**After** (HEAD `ec1df15b05`): each signup first locks the licence row. The second waits, counts with the first user present, and is refused with `UserLimitExceededException`.",
+   "notes": {
+    "keep": [
+     "saveUserCore#1",
+     "saveUserCore#2",
+     "lockForUserAdmission",
+     "lockSettings",
+     "sql:select count(*) from users",
+     "sql:insert into users"
+    ],
+    "title": "After PR 7806 (HEAD ec1df15b05)",
+    "subtitle": "The licence row is locked before counting: the second signup is refused.",
+    "pageTitle": "Stirling signup race HEAD",
+    "setup": false,
+    "notes": [
+     {
+      "end": "saveUserCore#2",
+      "kind": "ok",
+      "lines": [
+       "Second signup refused",
+       "UserLimitExceededException"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

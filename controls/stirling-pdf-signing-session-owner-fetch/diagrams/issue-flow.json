@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "All signers have signed",
+   "sub": "The session is finalised"
+  },
+  {
+   "title": "findBySessionIdWithParticipants loads the session",
+   "sub": "Participants are fetched, the owner is not",
+   "tone": "bad"
+  },
+  {
+   "title": "Finalisation reads session.owner",
+   "sub": "Outside the query's database session"
+  },
+  {
+   "title": "Hibernate cannot load it now",
+   "sub": "LazyInitializationException",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the owner expects",
+  "value": "Signed document",
+  "sub": "Finalisation completes",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Finalisation fails",
+  "sub": "The owner cannot be read",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test theSessionCanStillNameItsOwnerAfterTheQueryReturns on BASE bcb2b45022 and HEAD 3ab5f55c1e (PR 7846)."
+}

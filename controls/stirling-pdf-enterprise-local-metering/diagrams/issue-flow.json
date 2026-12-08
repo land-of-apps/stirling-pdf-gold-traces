@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A server runs on an Enterprise licence",
+   "sub": "Processing is unlimited"
+  },
+  {
+   "title": "A user runs PDF tools three times",
+   "sub": "The usage interceptor lets each request through (preHandle)"
+  },
+  {
+   "title": "After each request finishes",
+   "sub": "afterCompletion returns early for Enterprise: nothing is written",
+   "tone": "bad"
+  },
+  {
+   "title": "The admin opens the usage page",
+   "sub": "The ledger has no record of the work",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the user sees",
+  "value": "Work done",
+  "sub": "Every request succeeds",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Nothing counted",
+  "sub": "0 of 3 requests in the ledger",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test everyEnterpriseRequestIsCounted on BASE 131489a8df and HEAD 1a185c4668 (PR 7994)."
+}

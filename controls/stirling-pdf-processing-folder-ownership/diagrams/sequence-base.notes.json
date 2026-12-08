@@ -1,0 +1,39 @@
+{
+ "title": "Before PR 8031 (BASE 02337baa9d)",
+ "subtitle": "Files are read by folder id with no owner check.",
+ "pageTitle": "Before PR 8031 (BASE 02337baa9d)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "resolve",
+   "kind": "error",
+   "lines": [
+    "Another user's files claimed"
+   ]
+  }
+ ],
+ "hide": [
+  "gate",
+  "gate#1",
+  "gate#2",
+  "identity",
+  "identity#1",
+  "identity#2",
+  "identity#3",
+  "identity#4",
+  "reportPresent",
+  "reportPresent#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/policy/input": {
+   "sub": "OtherPeoplesStorageFolderDbTest, StorageFolderInputSource"
+  },
+  "package:stirling/software/proprietary/storage/repository": {
+   "sub": "StoredFileRepository"
+  },
+  "package:org/springframework/transaction/interceptor": {
+   "sub": "TransactionInterceptor"
+  }
+ },
+ "expand": []
+}

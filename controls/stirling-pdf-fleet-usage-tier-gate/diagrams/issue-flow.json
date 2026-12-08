@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "An admin on a normal (non-Enterprise) licence",
+   "sub": "Signs in to the admin portal"
+  },
+  {
+   "title": "The usage card asks the server for figures",
+   "sub": "GET the instance statistics endpoint"
+  },
+  {
+   "title": "The endpoint checks for an Enterprise licence",
+   "sub": "checkEnterpriseAccess throws",
+   "tone": "bad"
+  },
+  {
+   "title": "The request is refused",
+   "sub": "403 Forbidden, repeated on every screen",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the admin sees",
+  "value": "Usage card",
+  "sub": "The card is on the page",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "403 every time",
+  "sub": "No figures; refused requests in the log",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test adminOnNormalLicenceReadsInstanceStatistics on BASE adb8a2f9b9 and HEAD 3ae2fbefa7 (PR 7959)."
+}

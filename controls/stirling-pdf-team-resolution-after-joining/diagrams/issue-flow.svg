@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1045" width="620" height="522"><rect width="1240" height="1045" fill="#ffffff"/><rect x="24" y="86" width="1192" height="935" rx="18" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/><text x="24" y="52" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#1f2328" text-anchor="start">What goes wrong on BASE</text>
+<rect x="48" y="110" width="1144" height="114" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="164" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">A person leads their own team, then joins team B</text>
+<text x="620.0" y="197" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">Their account is now billed against team B</text>
+<line x1="620.0" y1="234" x2="620.0" y2="254" stroke="#1f2328" stroke-width="2"/><path d="M614.0 248 L620.0 255 L626.0 248" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="264" width="1144" height="114" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="318" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">They try to link a server to a team</text>
+<text x="620.0" y="351" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">Linking needs leadership of the billed team</text>
+<line x1="620.0" y1="388" x2="620.0" y2="408" stroke="#1f2328" stroke-width="2"/><path d="M614.0 402 L620.0 409 L626.0 402" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="418" width="1144" height="117" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="472" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">The check picks their oldest membership</text>
+<text x="620.0" y="507" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#a8261b" text-anchor="middle">findPrimaryMembership: their first team</text>
+<line x1="620.0" y1="545" x2="620.0" y2="565" stroke="#1f2328" stroke-width="2"/><path d="M614.0 559 L620.0 566 L626.0 559" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="575" width="1144" height="83" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="629" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Leadership is judged on the wrong team</text>
+<line x1="620.0" y1="668" x2="620.0" y2="688" stroke="#1f2328" stroke-width="2"/><path d="M614.0 682 L620.0 689 L626.0 682" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48.0" y="698" width="563.0" height="225" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="329.5" y="757" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#1f2328" text-anchor="middle"></text>
+<text x="329.5" y="795" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">What the person sees</text>
+<text x="329.5" y="832" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#1a7f37" text-anchor="middle">Their team</text>
+<text x="329.5" y="865" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">Pages for a team they belong to</text>
+<circle cx="329.5" cy="734" r="15" fill="none" stroke="#1a7f37" stroke-width="3"/><path d="M322.5 734 l5 5 l9 -10" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="629.0" y="698" width="563.0" height="225" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="910.5" y="757" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#1f2328" text-anchor="middle"></text>
+<text x="910.5" y="795" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Actual outcome</text>
+<text x="910.5" y="832" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#a8261b" text-anchor="middle">Wrong team</text>
+<text x="910.5" y="865" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">Billing pages and leadership checks use the</text>
+<text x="910.5" y="896" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">old team</text>
+<path d="M910.5 718 L927.5 748 L893.5 748 Z" fill="none" stroke="#a8261b" stroke-width="3" stroke-linejoin="round"/><line x1="910.5" y1="729" x2="910.5" y2="738" stroke="#a8261b" stroke-width="3" stroke-linecap="round"/><circle cx="910.5" cy="743" r="1.8" fill="#a8261b"/>
+<text x="48" y="969" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="start">From the recorded test bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst on BASE 235d8fde37</text>
+<text x="48" y="997" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="start">and HEAD 815d655bae (PR 7797).</text></svg>

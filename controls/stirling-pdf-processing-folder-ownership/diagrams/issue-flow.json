@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "User A owns a storage folder with files",
+   "sub": ""
+  },
+  {
+   "title": "User B saves a processing source naming A's folder",
+   "sub": "Only checks that the folder exists",
+   "tone": "bad"
+  },
+  {
+   "title": "The background sweep resolves B's work",
+   "sub": "findAllByFolderId reads every file in the folder",
+   "tone": "bad"
+  },
+  {
+   "title": "A's files are claimed for B's pipeline",
+   "sub": ""
+  }
+ ],
+ "looks": {
+  "title": "What A expects",
+  "value": "Private folder",
+  "sub": "Only A's own automations read it",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "B processes A's files",
+  "sub": "Another user's documents are read",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test aRunOverSomebodyElsesStorageFolderPicksUpNoWork on BASE 02337baa9d and HEAD a8c6a902a7 (PR 8031)."
+}

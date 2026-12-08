@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "The hosted portal calls a linked-instance path",
+   "sub": "Its Origin is on the allow-list"
+  },
+  {
+   "title": "The CORS filter picks the rule by path",
+   "sub": "Linked-instance paths always get 'any origin'",
+   "tone": "bad"
+  },
+  {
+   "title": "The 'any origin' rule cannot carry credentials",
+   "sub": "Browsers refuse credentials with a wildcard",
+   "tone": "bad"
+  },
+  {
+   "title": "The portal's signed-in call fails in the browser",
+   "sub": ""
+  }
+ ],
+ "looks": {
+  "title": "What the server sees",
+  "value": "Request allowed",
+  "sub": "CORS check passes",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Sign-in dropped",
+  "sub": "The portal's own calls lose their credentials",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test thePortalOnAnAllowListedOriginKeepsItsCredentialsOnALinkedInstancePath on BASE 7337fc22c2 and HEAD 91cbd9700f (PR 7884)."
+}

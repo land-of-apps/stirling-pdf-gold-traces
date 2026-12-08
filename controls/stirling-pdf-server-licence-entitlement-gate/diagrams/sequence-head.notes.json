@@ -1,0 +1,29 @@
+{
+ "title": "After PR 8032 (HEAD ba6d6d420a)",
+ "subtitle": "A Server licence call is served without metering.",
+ "pageTitle": "After PR 8032 (HEAD ba6d6d420a)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "evaluate",
+   "kind": "ok",
+   "lines": [
+    "Served: not metered"
+   ]
+  }
+ ],
+ "hide": [
+  "categorize",
+  "categorize#1",
+  "classify",
+  "classify#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/policy/controller": {
+   "sub": "PolicyRunRoutes"
+  }
+ },
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

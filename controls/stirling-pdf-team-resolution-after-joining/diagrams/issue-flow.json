@@ -1,0 +1,35 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A person leads their own team, then joins team B",
+   "sub": "Their account is now billed against team B"
+  },
+  {
+   "title": "They try to link a server to a team",
+   "sub": "Linking needs leadership of the billed team"
+  },
+  {
+   "title": "The check picks their oldest membership",
+   "sub": "findPrimaryMembership: their first team",
+   "tone": "bad"
+  },
+  {
+   "title": "Leadership is judged on the wrong team",
+   "sub": ""
+  }
+ ],
+ "looks": {
+  "title": "What the person sees",
+  "value": "Their team",
+  "sub": "Pages for a team they belong to",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Wrong team",
+  "sub": "Billing pages and leadership checks use the old team",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst on BASE 235d8fde37 and HEAD 815d655bae (PR 7797)."
+}

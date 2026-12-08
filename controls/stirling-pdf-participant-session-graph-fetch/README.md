@@ -1,6 +1,37 @@
 # Stirling-PDF: the session graph is fetched for participant-facing signing endpoints
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+People asked to sign a document open it through a link with a share token. On BASE, the endpoints behind that link loaded the participant but not its signing session, then tried to read the session after the database session had closed, and failed with a LazyInitializationException. PR 7867 loads the participant, session, owner and other participants in one query. **Resiliency, SQL, web requests.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `02b7b17f9f`): the participant is loaded without its session; building the response then fails with `LazyInitializationException`.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `47d3a95220`): `findByShareTokenWithSession` brings the session back in the same query, so the response is built without error.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and signing workflows
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

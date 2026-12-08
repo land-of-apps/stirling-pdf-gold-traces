@@ -1,0 +1,28 @@
+{
+ "title": "After PR 8031 (HEAD a8c6a902a7)",
+ "subtitle": "The folder must belong to the source's owner.",
+ "pageTitle": "After PR 8031 (HEAD a8c6a902a7)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "resolve",
+   "kind": "ok",
+   "lines": [
+    "Not the owner: no work"
+   ]
+  }
+ ],
+ "hide": [],
+ "laneLabels": {
+  "package:stirling/software/proprietary/policy/input": {
+   "sub": "OtherPeoplesStorageFolderDbTest, StorageFolderInputSource"
+  },
+  "package:stirling/software/proprietary/storage/repository": {
+   "sub": "FolderRepository"
+  },
+  "package:org/springframework/transaction/interceptor": {
+   "sub": "TransactionInterceptor"
+  }
+ },
+ "expand": []
+}

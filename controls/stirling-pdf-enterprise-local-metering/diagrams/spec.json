@@ -1,0 +1,97 @@
+{
+ "summary": "Stirling-PDF counts the PDF work a server does in a local usage ledger. On BASE, a server on an Enterprise licence let the work through but recorded none of it, so its usage page showed nothing. PR 7994 records Enterprise work in the server's own ledger, and deliberately keeps it away from the cloud meter, so licensed work never turns into pay-as-you-go charges. **Data integrity, SQL, licensing.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A server runs on an Enterprise licence",
+    "sub": "Processing is unlimited"
+   },
+   {
+    "title": "A user runs PDF tools three times",
+    "sub": "The usage interceptor lets each request through (preHandle)"
+   },
+   {
+    "title": "After each request finishes",
+    "sub": "afterCompletion returns early for Enterprise: nothing is written",
+    "tone": "bad"
+   },
+   {
+    "title": "The admin opens the usage page",
+    "sub": "The ledger has no record of the work",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the user sees",
+   "value": "Work done",
+   "sub": "Every request succeeds",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Nothing counted",
+   "sub": "0 of 3 requests in the ledger",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test everyEnterpriseRequestIsCounted on BASE 131489a8df and HEAD 1a185c4668 (PR 7994)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_everyEnterpriseRequestIsCounted.appmap.json",
+   "caption": "**Before** (BASE `131489a8df`): each request passes the gate and `afterCompletion` writes nothing. The test fails: the ledger is empty.",
+   "notes": {
+    "keep": [
+     "preHandle#1",
+     "evaluate#1",
+     "afterCompletion#1",
+     "accrue#1",
+     "increment#1",
+     "sql:update account_link_free_tier_usage"
+    ],
+    "title": "Before PR 7994 (BASE 131489a8df)",
+    "subtitle": "Enterprise requests pass, and none is recorded.",
+    "pageTitle": "Before PR 7994 (BASE 131489a8df)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "afterCompletion",
+      "kind": "error",
+      "lines": [
+       "Returns early: nothing recorded"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_accountlink_EnterpriseUsageLedgerDbTest_everyEnterpriseRequestIsCounted.appmap.json",
+   "caption": "**After** (HEAD `1a185c4668`): after each request, `accrue` adds its cost to the server's own ledger (`update account_link_free_tier_usage`).",
+   "notes": {
+    "keep": [
+     "preHandle#1",
+     "evaluate#1",
+     "afterCompletion#1",
+     "accrue#1",
+     "increment#1",
+     "sql:update account_link_free_tier_usage"
+    ],
+    "title": "After PR 7994 (HEAD 1a185c4668)",
+    "subtitle": "Each Enterprise request is costed and written to the local ledger.",
+    "pageTitle": "After PR 7994 (HEAD 1a185c4668)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "accrue#1",
+      "kind": "ok",
+      "lines": [
+       "Recorded in the local ledger"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

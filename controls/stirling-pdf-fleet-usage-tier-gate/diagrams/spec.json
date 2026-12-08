@@ -1,0 +1,91 @@
+{
+ "summary": "The admin portal shows a card of instance usage figures. On BASE, the server endpoint behind it was marked Enterprise-only, so on every other licence tier the card's request was refused with a 403 on every screen. PR 7959 opens the endpoint to admins on every tier and keeps it admin-only. **Access control, web requests.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "An admin on a normal (non-Enterprise) licence",
+    "sub": "Signs in to the admin portal"
+   },
+   {
+    "title": "The usage card asks the server for figures",
+    "sub": "GET the instance statistics endpoint"
+   },
+   {
+    "title": "The endpoint checks for an Enterprise licence",
+    "sub": "checkEnterpriseAccess throws",
+    "tone": "bad"
+   },
+   {
+    "title": "The request is refused",
+    "sub": "403 Forbidden, repeated on every screen",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the admin sees",
+   "value": "Usage card",
+   "sub": "The card is on the page",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "403 every time",
+   "sub": "No figures; refused requests in the log",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test adminOnNormalLicenceReadsInstanceStatistics on BASE adb8a2f9b9 and HEAD 3ae2fbefa7 (PR 7959)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_controller_api_FleetUsageLicenceTierTest_adminOnNormalLicenceReadsInstanceStatistics.appmap.json",
+   "caption": "**Before** (BASE `adb8a2f9b9`): the Enterprise check runs before the handler and refuses the admin with a 403.",
+   "notes": {
+    "keep": [
+     "invoke",
+     "checkEnterpriseAccess",
+     "fleetStats"
+    ],
+    "title": "Before PR 7959 (BASE adb8a2f9b9)",
+    "subtitle": "An admin on a normal licence is refused.",
+    "pageTitle": "Before PR 7959 (BASE adb8a2f9b9)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "checkEnterpriseAccess",
+      "kind": "error",
+      "lines": [
+       "Not Enterprise: 403"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_controller_api_FleetUsageLicenceTierTest_adminOnNormalLicenceReadsInstanceStatistics.appmap.json",
+   "caption": "**After** (HEAD `3ae2fbefa7`): there is no Enterprise check; `fleetStats` returns the figures to the admin.",
+   "notes": {
+    "keep": [
+     "invoke",
+     "checkEnterpriseAccess",
+     "fleetStats"
+    ],
+    "title": "After PR 7959 (HEAD 3ae2fbefa7)",
+    "subtitle": "The admin reads the figures on any tier.",
+    "pageTitle": "After PR 7959 (HEAD 3ae2fbefa7)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "fleetStats",
+      "kind": "ok",
+      "lines": [
+       "Figures returned"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

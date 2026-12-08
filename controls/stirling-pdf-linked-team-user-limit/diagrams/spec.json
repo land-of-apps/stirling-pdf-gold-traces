@@ -1,0 +1,91 @@
+{
+ "summary": "A self-hosted Stirling-PDF server can be linked to a team on the hosted service and take its licence from there. On BASE, the seats that team paid for never reached the server: the server's user limit ignored them and stayed at the old grandfathered number. PR 7872 carries the team's seat count through and uses it as the user limit when there is no paid local licence. **Licensing, web requests, access control.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A team buys seats on the hosted service",
+    "sub": "maxSeats is stored there"
+   },
+   {
+    "title": "A self-hosted server is linked to that team",
+    "sub": ""
+   },
+   {
+    "title": "The server works out its user limit",
+    "sub": "calculateMaxAllowedUsers reads only local settings",
+    "tone": "bad"
+   },
+   {
+    "title": "The seats the team paid for are ignored",
+    "sub": "The limit stays at the grandfathered count",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the team sees",
+   "value": "Seats bought",
+   "sub": "The hosted service shows the seats",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Old user limit",
+   "sub": "The server does not admit the paid-for users",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test theSeatsTheLinkedTeamPaidForBecomeTheUserLimit on BASE 3ab5f55c1e and HEAD 4795ab975 (PR 7872)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_service_UserLimitFromLinkedTeamDbTest_theSeatsTheLinkedTeamPaidForBecomeTheUserLimit.appmap.json",
+   "caption": "**Before** (BASE `3ab5f55c1e`): the user limit comes from local settings only; the linked team is never asked. The test fails.",
+   "notes": {
+    "keep": [
+     "calculateMaxAllowedUsers",
+     "current",
+     "fetchEntitlement"
+    ],
+    "title": "Before PR 7872 (BASE 3ab5f55c1e)",
+    "subtitle": "The user limit ignores the linked team's seats.",
+    "pageTitle": "Before PR 7872 (BASE 3ab5f55c1e)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "calculateMaxAllowedUsers",
+      "kind": "error",
+      "lines": [
+       "Linked team never consulted"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_service_UserLimitFromLinkedTeamDbTest_theSeatsTheLinkedTeamPaidForBecomeTheUserLimit.appmap.json",
+   "caption": "**After** (HEAD `4795ab975`): with no paid local licence, the server fetches the linked team's entitlement and uses its seat count as the limit.",
+   "notes": {
+    "keep": [
+     "calculateMaxAllowedUsers",
+     "current",
+     "fetchEntitlement"
+    ],
+    "title": "After PR 7872 (HEAD 4795ab975)",
+    "subtitle": "The linked team's seats become the user limit.",
+    "pageTitle": "After PR 7872 (HEAD 4795ab975)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "fetchEntitlement",
+      "kind": "ok",
+      "lines": [
+       "Seat count from the hosted team"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

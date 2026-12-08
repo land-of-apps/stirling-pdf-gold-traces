@@ -1,0 +1,96 @@
+{
+ "summary": "On the hosted service a person can belong to more than one team, and their account records which team they are billed against. On BASE, the pages and checks picked the person's oldest team membership instead, so after joining another team they saw and acted for the wrong team, including the leadership check for linking a server. PR 7797 resolves the team from the account's own team id. **Access control, billing, SQL.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A person leads their own team, then joins team B",
+    "sub": "Their account is now billed against team B"
+   },
+   {
+    "title": "They try to link a server to a team",
+    "sub": "Linking needs leadership of the billed team"
+   },
+   {
+    "title": "The check picks their oldest membership",
+    "sub": "findPrimaryMembership: their first team",
+    "tone": "bad"
+   },
+   {
+    "title": "Leadership is judged on the wrong team",
+    "sub": ""
+   }
+  ],
+  "looks": {
+   "title": "What the person sees",
+   "value": "Their team",
+   "sub": "Pages for a team they belong to",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Wrong team",
+   "sub": "Billing pages and leadership checks use the old team",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst on BASE 235d8fde37 and HEAD 815d655bae (PR 7797)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_security_JoinedMemberTeamResolutionDbTest_bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst.appmap.json",
+   "caption": "**Before** (BASE `235d8fde37`): the resolver takes the person's oldest membership. The test fails.",
+   "notes": {
+    "keep": [
+     "resolve",
+     "findPrimaryMembership",
+     "teamId#1",
+     "isLeader",
+     "findByTeamIdAndUserId",
+     "sql:select tm1_0"
+    ],
+    "title": "Before PR 7797 (BASE 235d8fde37)",
+    "subtitle": "The team is taken from the oldest membership.",
+    "pageTitle": "Before PR 7797 (BASE 235d8fde37)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "resolve",
+      "kind": "error",
+      "lines": [
+       "Oldest membership: wrong team"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_security_JoinedMemberTeamResolutionDbTest_bindingAnInstanceNeedsLeadershipOfTheTeamThePersonIsBilledAgainst.appmap.json",
+   "caption": "**After** (HEAD `815d655bae`): `UserTeamResolver` reads the account's team id and the membership for that team, and checks leadership there.",
+   "notes": {
+    "keep": [
+     "resolve",
+     "findPrimaryMembership",
+     "teamId#1",
+     "isLeader",
+     "findByTeamIdAndUserId",
+     "sql:select tm1_0"
+    ],
+    "title": "After PR 7797 (HEAD 815d655bae)",
+    "subtitle": "The team comes from the account's own team id.",
+    "pageTitle": "After PR 7797 (HEAD 815d655bae)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "resolve",
+      "kind": "ok",
+      "lines": [
+       "Billed team used"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

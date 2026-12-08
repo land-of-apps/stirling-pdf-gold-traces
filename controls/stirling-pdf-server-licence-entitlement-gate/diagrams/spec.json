@@ -1,0 +1,97 @@
+{
+ "summary": "A Stirling-PDF Server licence is meant to cover direct API calls and Automate runs. On BASE, those calls were still metered against the free allowance, and once it was spent they were refused, even with the licence installed. PR 8032 serves them whatever the allowance and writes nothing to either ledger. **Licensing, web requests.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A server has a Server licence installed",
+    "sub": ""
+   },
+   {
+    "title": "Someone calls a PDF tool with an API key",
+    "sub": "The entitlement interceptor runs"
+   },
+   {
+    "title": "The call is checked against the free allowance",
+    "sub": "evaluate reads the balance and decides",
+    "tone": "bad"
+   },
+   {
+    "title": "The allowance is spent",
+    "sub": "The call is refused",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the customer expects",
+   "value": "Licensed API",
+   "sub": "The licence covers API calls",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Call refused",
+   "sub": "Charged against an allowance that ran out",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test aServerLicenceApiToolCallIsStillServedOnceTheGrantIsSpent on BASE ffca42e5dd and HEAD ba6d6d420a (PR 8032)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_accountlink_ServerLicenceApiExemptionDbTest_aServerLicenceApiToolCallIsStillServedOnceTheGrantIsSpent.appmap.json",
+   "caption": "**Before** (BASE `ffca42e5dd`): the interceptor checks the spent balance and refuses the licensed API call. The test fails.",
+   "notes": {
+    "keep": [
+     "preHandle",
+     "evaluate",
+     "balance",
+     "decide",
+     "matches",
+     "afterCompletion"
+    ],
+    "title": "Before PR 8032 (BASE ffca42e5dd)",
+    "subtitle": "The licensed call is metered and refused.",
+    "pageTitle": "Before PR 8032 (BASE ffca42e5dd)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "decide",
+      "kind": "error",
+      "lines": [
+       "Allowance spent: refused"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_accountlink_ServerLicenceApiExemptionDbTest_aServerLicenceApiToolCallIsStillServedOnceTheGrantIsSpent.appmap.json",
+   "caption": "**After** (HEAD `ba6d6d420a`): the interceptor recognises a direct API tool call under a Server licence (`matches`) and serves it without checking the balance.",
+   "notes": {
+    "keep": [
+     "preHandle",
+     "evaluate",
+     "balance",
+     "decide",
+     "matches",
+     "afterCompletion"
+    ],
+    "title": "After PR 8032 (HEAD ba6d6d420a)",
+    "subtitle": "A Server licence call is served without metering.",
+    "pageTitle": "After PR 8032 (HEAD ba6d6d420a)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "evaluate",
+      "kind": "ok",
+      "lines": [
+       "Served: not metered"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

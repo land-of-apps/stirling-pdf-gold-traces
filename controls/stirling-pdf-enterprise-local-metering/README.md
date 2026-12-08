@@ -1,6 +1,37 @@
 # Stirling-PDF: Enterprise work is metered in the instance's own ledger
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+Stirling-PDF counts the PDF work a server does in a local usage ledger. On BASE, a server on an Enterprise licence let the work through but recorded none of it, so its usage page showed nothing. PR 7994 records Enterprise work in the server's own ledger, and deliberately keeps it away from the cloud meter, so licensed work never turns into pay-as-you-go charges. **Data integrity, SQL, licensing.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `131489a8df`): each request passes the gate and `afterCompletion` writes nothing. The test fails: the ledger is empty.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `1a185c4668`): after each request, `accrue` adds its cost to the server's own ledger (`update account_link_free_tier_usage`).
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and signing workflows
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

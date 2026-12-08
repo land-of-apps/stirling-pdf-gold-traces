@@ -1,6 +1,37 @@
 # Stirling-PDF: Concurrent signups stopped from exceeding the licensed user limit
 
-    track          control, defect on BASE fixed by HEAD, found blind; plus a novel undeclared behaviour change HEAD introduced
+<!-- cover:start -->
+## At a glance
+
+A self-hosted Stirling-PDF server admits only as many accounts as its licence allows. On BASE, two signups arriving at the same moment for the last free seat were both admitted. PR 7806 fixes that with a lock on the licence row. The review also found that a failed backup after a signup is now only logged, where before it failed the signup, which the PR does not mention. **Concurrency, SQL, access control.** Control case (fixed by HEAD), plus one medium undeclared change.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `a8c597da95`): both signups count the users and both insert a row. The test fails: two accounts for one seat.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `ec1df15b05`): each signup first locks the licence row. The second waits, counts with the first user present, and is refused with `UserLimitExceededException`.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD, found blind; plus a novel undeclared behaviour change HEAD introduced
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and a hosted (SaaS) edition
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

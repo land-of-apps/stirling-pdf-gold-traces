@@ -1,0 +1,33 @@
+{
+ "title": "Before PR 7879 (BASE 1b0941c4f4)",
+ "subtitle": "A silent mail relay: the send has no time limit.",
+ "pageTitle": "Stirling SMTP BASE",
+ "setup": false,
+ "notes": [
+  {
+   "end": "send",
+   "kind": "error",
+   "lines": [
+    "No timeout: the thread waits on the relay"
+   ]
+  }
+ ],
+ "hide": [
+  "applicationProperties",
+  "applicationProperties#1",
+  "initializeFileUploadLimitFromEnv",
+  "initializeFileUploadLimitFromEnv#1"
+ ],
+ "laneLabels": {
+  "package:org/springframework/mail/javamail": {
+   "sub": "JavaMailSenderImpl"
+  },
+  "package:stirling/software/proprietary/security/configuration": {
+   "sub": "MailConfig"
+  },
+  "package:stirling/software/proprietary/security/service": {
+   "sub": "MailConfigSmtpTimeoutTest"
+  }
+ },
+ "expand": []
+}

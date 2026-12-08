@@ -1,0 +1,36 @@
+{
+ "title": "After PR 7884 (HEAD 91cbd9700f)",
+ "subtitle": "The origin is checked first; the portal keeps its credentials.",
+ "pageTitle": "After PR 7884 (HEAD 91cbd9700f)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "doFilterInternal",
+   "kind": "ok",
+   "lines": [
+    "Allow-list rule: credentials kept"
+   ]
+  }
+ ],
+ "hide": [
+  "checkHeaders",
+  "checkHeaders#1",
+  "checkHttpMethod",
+  "checkHttpMethod#1",
+  "corsConfigurationSource",
+  "corsConfigurationSource#1",
+  "getCorsConfiguration",
+  "getCorsConfiguration#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/saas/security": {
+   "sub": "LinkedInstanceCorsFilterTest"
+  },
+  "package:org/springframework/web/filter": {
+   "sub": "CorsFilter"
+  }
+ },
+ "expand": [
+  "package:org/springframework/web/cors"
+ ]
+}

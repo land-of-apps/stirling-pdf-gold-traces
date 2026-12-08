@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A server has a Server licence installed",
+   "sub": ""
+  },
+  {
+   "title": "Someone calls a PDF tool with an API key",
+   "sub": "The entitlement interceptor runs"
+  },
+  {
+   "title": "The call is checked against the free allowance",
+   "sub": "evaluate reads the balance and decides",
+   "tone": "bad"
+  },
+  {
+   "title": "The allowance is spent",
+   "sub": "The call is refused",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the customer expects",
+  "value": "Licensed API",
+  "sub": "The licence covers API calls",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Call refused",
+  "sub": "Charged against an allowance that ran out",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test aServerLicenceApiToolCallIsStillServedOnceTheGrantIsSpent on BASE ffca42e5dd and HEAD ba6d6d420a (PR 8032)."
+}

@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A team buys seats on the hosted service",
+   "sub": "maxSeats is stored there"
+  },
+  {
+   "title": "A self-hosted server is linked to that team",
+   "sub": ""
+  },
+  {
+   "title": "The server works out its user limit",
+   "sub": "calculateMaxAllowedUsers reads only local settings",
+   "tone": "bad"
+  },
+  {
+   "title": "The seats the team paid for are ignored",
+   "sub": "The limit stays at the grandfathered count",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the team sees",
+  "value": "Seats bought",
+  "sub": "The hosted service shows the seats",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Old user limit",
+  "sub": "The server does not admit the paid-for users",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test theSeatsTheLinkedTeamPaidForBecomeTheUserLimit on BASE 3ab5f55c1e and HEAD 4795ab975 (PR 7872)."
+}

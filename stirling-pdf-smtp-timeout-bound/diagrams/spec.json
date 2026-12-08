@@ -1,0 +1,92 @@
+{
+ "summary": "PR 7879 puts a time limit on talking to the mail server, so a mail relay that accepts a connection and then goes silent can no longer hold a server thread forever. The change works. Recording the mail setup for the first time also showed a separate, older problem: in the default setup (no trusted mail host named) the mail client accepts any certificate, so whoever can sit between Stirling-PDF and its mail relay receives the mail password and the messages. **Security, cryptography, other I/O.** Novel, medium, on main before and after the PR.",
+ "flow": {
+  "title": "The default mail setup (finding 1)",
+  "steps": [
+   {
+    "title": "An administrator turns on mail",
+    "sub": "STARTTLS is on by default; no trusted mail host is named"
+   },
+   {
+    "title": "MailConfig builds the mail sender",
+    "sub": "mail.smtp.ssl.trust = * and no server identity check",
+    "tone": "bad"
+   },
+   {
+    "title": "Something on the network answers on the mail port",
+    "sub": "It presents any certificate at all"
+   },
+   {
+    "title": "The client upgrades to TLS and logs in",
+    "sub": "Any certificate is accepted",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the administrator sees",
+   "value": "Encrypted mail",
+   "sub": "STARTTLS is on",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Password goes to anyone",
+   "sub": "The mail password and message reach whoever intercepted",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test theApplicationsOwnSmtpSettingsStillWinOverTheEnvironment, the same on BASE 1b0941c4f4 and HEAD 23727f6520 (PR 7879). The diagrams below show what the PR itself changes."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_security_service_MailConfigSmtpTimeoutTest_aRelayThatAcceptsAndThenGoesSilentDoesNotHoldTheSendingThread.appmap.json",
+   "caption": "**Before** (BASE `1b0941c4f4`): a relay accepts the connection and goes silent. `send` waits with no time limit and the test gives up on it.",
+   "notes": {
+    "keep": [
+     "javaMailSender",
+     "send",
+     "doSend"
+    ],
+    "title": "Before PR 7879 (BASE 1b0941c4f4)",
+    "subtitle": "A silent mail relay: the send has no time limit.",
+    "pageTitle": "Stirling SMTP BASE",
+    "setup": false,
+    "notes": [
+     {
+      "end": "send",
+      "kind": "error",
+      "lines": [
+       "No timeout: the thread waits on the relay"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_security_service_MailConfigSmtpTimeoutTest_aRelayThatAcceptsAndThenGoesSilentDoesNotHoldTheSendingThread.appmap.json",
+   "caption": "**After** (HEAD `23727f6520`): the send times out and fails with `MailSendException`, so the thread is freed.",
+   "notes": {
+    "keep": [
+     "javaMailSender",
+     "send",
+     "doSend"
+    ],
+    "title": "After PR 7879 (HEAD 23727f6520)",
+    "subtitle": "The send times out and the thread is released.",
+    "pageTitle": "Stirling SMTP HEAD",
+    "setup": false,
+    "notes": [
+     {
+      "end": "send",
+      "kind": "ok",
+      "lines": [
+       "Times out: MailSendException",
+       "Thread released"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

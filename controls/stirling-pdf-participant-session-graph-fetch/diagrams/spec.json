@@ -1,0 +1,95 @@
+{
+ "summary": "People asked to sign a document open it through a link with a share token. On BASE, the endpoints behind that link loaded the participant but not its signing session, then tried to read the session after the database session had closed, and failed with a LazyInitializationException. PR 7867 loads the participant, session, owner and other participants in one query. **Resiliency, SQL, web requests.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "A signer opens their signing link",
+    "sub": "The endpoint looks them up by share token"
+   },
+   {
+    "title": "findByShareToken loads only the participant",
+    "sub": "The session is left to load later",
+    "tone": "bad"
+   },
+   {
+    "title": "The response is built outside a transaction",
+    "sub": "toResponse reads participant.session"
+   },
+   {
+    "title": "Hibernate cannot load it now",
+    "sub": "LazyInitializationException",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the signer expects",
+   "value": "Document to sign",
+   "sub": "The signing page",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Error page",
+   "sub": "The participant endpoints fail",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test aParticipantTokenOnASingleSignerSessionMapsTheSessionOutsideATransaction on BASE 02b7b17f9f and HEAD 47d3a95220 (PR 7867)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_workflow_repository_WorkflowParticipantSessionGraphDbTest_aParticipantTokenOnASingleSignerSessionMapsTheSessionOutsideATransaction.appmap.json",
+   "caption": "**Before** (BASE `02b7b17f9f`): the participant is loaded without its session; building the response then fails with `LazyInitializationException`.",
+   "notes": {
+    "keep": [
+     "findByShareToken",
+     "findByShareTokenWithSession",
+     "toResponse",
+     "toParticipantResponse",
+     "sql:select wp1_0"
+    ],
+    "title": "Before PR 7867 (BASE 02b7b17f9f)",
+    "subtitle": "The session is not loaded; the response fails.",
+    "pageTitle": "Before PR 7867 (BASE 02b7b17f9f)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "toResponse",
+      "kind": "error",
+      "lines": [
+       "LazyInitializationException"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_workflow_repository_WorkflowParticipantSessionGraphDbTest_aParticipantTokenOnASingleSignerSessionMapsTheSessionOutsideATransaction.appmap.json",
+   "caption": "**After** (HEAD `47d3a95220`): `findByShareTokenWithSession` brings the session back in the same query, so the response is built without error.",
+   "notes": {
+    "keep": [
+     "findByShareToken",
+     "findByShareTokenWithSession",
+     "toResponse",
+     "toParticipantResponse",
+     "sql:select wp1_0"
+    ],
+    "title": "After PR 7867 (HEAD 47d3a95220)",
+    "subtitle": "One query loads the participant with its session.",
+    "pageTitle": "After PR 7867 (HEAD 47d3a95220)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "toResponse",
+      "kind": "ok",
+      "lines": [
+       "Response built"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "title": "After PR 7879 (HEAD 23727f6520)",
+ "subtitle": "The send times out and the thread is released.",
+ "pageTitle": "Stirling SMTP HEAD",
+ "setup": false,
+ "notes": [
+  {
+   "end": "send",
+   "kind": "ok",
+   "lines": [
+    "Times out: MailSendException",
+    "Thread released"
+   ]
+  }
+ ],
+ "hide": [
+  "applicationProperties",
+  "applicationProperties#1",
+  "initializeFileUploadLimitFromEnv",
+  "initializeFileUploadLimitFromEnv#1"
+ ],
+ "laneLabels": {
+  "package:org/springframework/mail/javamail": {
+   "sub": "JavaMailSenderImpl"
+  },
+  "package:stirling/software/proprietary/security/configuration": {
+   "sub": "MailConfig"
+  },
+  "package:stirling/software/proprietary/security/service": {
+   "sub": "MailConfigSmtpTimeoutTest"
+  }
+ },
+ "expand": []
+}

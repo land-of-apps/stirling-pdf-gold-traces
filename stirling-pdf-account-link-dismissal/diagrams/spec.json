@@ -1,0 +1,102 @@
+{
+ "summary": "When a self-hosted Stirling-PDF server is linked to a hosted team, people confirm or dismiss the link on a connect page. PR 7960 tells that page who may approve and who may dismiss. For a re-sign-in request that belongs to one team, the page tells a member of a different team they may approve, and the server then refuses them. Nothing is approved that should not be; the page just offers a button that fails instead of offering the account switch. **Access control, web requests.** Novel, low, introduced by HEAD.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "A re-sign-in request is pinned to team A",
+    "sub": "The server is already bound to team A"
+   },
+   {
+    "title": "A member of team B opens the connect page",
+    "sub": "ConnectRequestService.lookup works out the new 'may approve' field"
+   },
+   {
+    "title": "The field asks only: is this person in a team?",
+    "sub": "Yes, so may approve = true",
+    "tone": "bad"
+   },
+   {
+    "title": "They press Connect",
+    "sub": "The approve endpoint also checks the team is A: it is not, so it refuses (409)",
+    "tone": "good"
+   }
+  ],
+  "looks": {
+   "title": "What the page shows",
+   "value": "Connect server",
+   "sub": "An enabled approve button",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Refused (409)",
+   "sub": "\"Signed in to a different account\"; the account switch was not offered",
+   "tone": "bad"
+  },
+  "caption": "From the recorded tests on HEAD c7334fa9ed (PR 7960). These tests are new with the change, so both diagrams are from HEAD: the right team, then another team."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-right-team",
+   "trace": "files/head/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_accountlink_ConnectViewAuthorityDbTest_aPlainMemberIsToldTheyMayConfirmAReAuthenticationButNotDismissIt.appmap.json",
+   "caption": "**A member of the pinned team** (HEAD `c7334fa9ed`): the page says they may approve, and the approve endpoint agrees.",
+   "notes": {
+    "keep": [
+     "lookup#1",
+     "resolveMember#1",
+     "approve#1",
+     "approve#2",
+     "values#2"
+    ],
+    "title": "Member of the pinned team (HEAD c7334fa9ed)",
+    "subtitle": "The page offers approval and the endpoint accepts it.",
+    "pageTitle": "Stirling connect right team",
+    "setup": false,
+    "notes": [
+     {
+      "end": "approve#1",
+      "kind": "ok",
+      "lines": [
+       "Page and endpoint agree"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-other-team",
+   "trace": "files/head/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_accountlink_ConnectViewAuthorityDbTest_aMemberOfAnUnrelatedTeamIsToldTheyMayConfirmAReAuthenticationTheEndpointRefuses.appmap.json",
+   "caption": "**A member of another team** (HEAD `c7334fa9ed`): `lookup` still says they may approve, but the approve endpoint rejects them because the request is pinned to a different team.",
+   "notes": {
+    "keep": [
+     "lookup#1",
+     "resolveMember#1",
+     "approve#1",
+     "approve#2",
+     "values#2"
+    ],
+    "title": "Member of another team (HEAD c7334fa9ed)",
+    "subtitle": "The page offers approval; the endpoint refuses it.",
+    "pageTitle": "Stirling connect other team",
+    "setup": false,
+    "notes": [
+     {
+      "end": "lookup#1",
+      "kind": "error",
+      "lines": [
+       "Page: may approve = true"
+      ]
+     },
+     {
+      "end": "approve#1",
+      "kind": "error",
+      "lines": [
+       "Endpoint: wrong team, refused"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

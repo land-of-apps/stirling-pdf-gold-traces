@@ -1,0 +1,91 @@
+{
+ "summary": "A browser only lets a web page call another site if that site's CORS rules allow it. Stirling-PDF's hosted service has paths that linked self-hosted servers read, and on BASE those paths answered every origin with an 'any origin, no credentials' rule, including the hosted portal itself, which then lost its sign-in on those paths. PR 7884 chooses the rule by origin: allow-listed origins keep credentials, and only unknown origins get the wildcard. **Web requests, access control.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "The hosted portal calls a linked-instance path",
+    "sub": "Its Origin is on the allow-list"
+   },
+   {
+    "title": "The CORS filter picks the rule by path",
+    "sub": "Linked-instance paths always get 'any origin'",
+    "tone": "bad"
+   },
+   {
+    "title": "The 'any origin' rule cannot carry credentials",
+    "sub": "Browsers refuse credentials with a wildcard",
+    "tone": "bad"
+   },
+   {
+    "title": "The portal's signed-in call fails in the browser",
+    "sub": ""
+   }
+  ],
+  "looks": {
+   "title": "What the server sees",
+   "value": "Request allowed",
+   "sub": "CORS check passes",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Sign-in dropped",
+   "sub": "The portal's own calls lose their credentials",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test thePortalOnAnAllowListedOriginKeepsItsCredentialsOnALinkedInstancePath on BASE 7337fc22c2 and HEAD 91cbd9700f (PR 7884)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_security_LinkedInstanceCorsFilterTest_thePortalOnAnAllowListedOriginKeepsItsCredentialsOnALinkedInstancePath.appmap.json",
+   "caption": "**Before** (BASE `7337fc22c2`): the filter applies the path's wildcard rule to the portal's own origin, so credentials are not allowed. The test fails.",
+   "notes": {
+    "keep": [
+     "doFilterInternal",
+     "checkOrigin",
+     "processRequest"
+    ],
+    "title": "Before PR 7884 (BASE 7337fc22c2)",
+    "subtitle": "An allow-listed origin gets the wildcard rule on a linked path.",
+    "pageTitle": "Before PR 7884 (BASE 7337fc22c2)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "doFilterInternal",
+      "kind": "error",
+      "lines": [
+       "Wildcard rule: no credentials"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/saas/gold_traces/baseline/appmaps/junit/stirling_software_saas_security_LinkedInstanceCorsFilterTest_thePortalOnAnAllowListedOriginKeepsItsCredentialsOnALinkedInstancePath.appmap.json",
+   "caption": "**After** (HEAD `91cbd9700f`): the filter first checks the origin (`checkOrigin`), finds it on the allow-list, and applies the allow-list rule with credentials.",
+   "notes": {
+    "keep": [
+     "doFilterInternal",
+     "checkOrigin",
+     "processRequest"
+    ],
+    "title": "After PR 7884 (HEAD 91cbd9700f)",
+    "subtitle": "The origin is checked first; the portal keeps its credentials.",
+    "pageTitle": "After PR 7884 (HEAD 91cbd9700f)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "doFilterInternal",
+      "kind": "ok",
+      "lines": [
+       "Allow-list rule: credentials kept"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

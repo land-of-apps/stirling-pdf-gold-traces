@@ -1,0 +1,25 @@
+{
+ "title": "After PR 7959 (HEAD 3ae2fbefa7)",
+ "subtitle": "The admin reads the figures on any tier.",
+ "pageTitle": "After PR 7959 (HEAD 3ae2fbefa7)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "fleetStats",
+   "kind": "ok",
+   "lines": [
+    "Figures returned"
+   ]
+  }
+ ],
+ "hide": [],
+ "laneLabels": {
+  "package:stirling/software/proprietary/controller/api": {
+   "sub": "FleetUsageController, FleetUsageLicenceTierTest"
+  },
+  "package:org/springframework/security/authorization/method": {
+   "sub": "AuthorizationManagerBeforeMethodInterceptor"
+  }
+ },
+ "expand": []
+}

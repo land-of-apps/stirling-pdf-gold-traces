@@ -1,6 +1,37 @@
 # Stirling-PDF: the SMTP timeouts are bounded
 
-    track          novel, latent on BASE and unchanged by HEAD (mail client trusts any certificate); blind review of a feature PR
+<!-- cover:start -->
+## At a glance
+
+PR 7879 puts a time limit on talking to the mail server, so a mail relay that accepts a connection and then goes silent can no longer hold a server thread forever. The change works. Recording the mail setup for the first time also showed a separate, older problem: in the default setup (no trusted mail host named) the mail client accepts any certificate, so whoever can sit between Stirling-PDF and its mail relay receives the mail password and the messages. **Security, cryptography, other I/O.** Novel, medium, on main before and after the PR.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `1b0941c4f4`): a relay accepts the connection and goes silent. `send` waits with no time limit and the test gives up on it.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `23727f6520`): the send times out and fails with `MailSendException`, so the thread is freed.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          novel, latent on BASE and unchanged by HEAD (mail client trusts any certificate); blind review of a feature PR
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and signing workflows
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

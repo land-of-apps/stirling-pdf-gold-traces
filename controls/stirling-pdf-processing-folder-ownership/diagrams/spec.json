@@ -1,0 +1,97 @@
+{
+ "summary": "Stirling-PDF can process every file that lands in a storage folder. On BASE, a processing source only had to name a folder that existed, so a user could point their automation at somebody else's folder and the background sweep would read that person's files. PR 8031 scopes every read to the folder's owner. **Security, access control, SQL.** Control case: the defect is on BASE and HEAD fixes it.",
+ "flow": {
+  "title": "What goes wrong on BASE",
+  "steps": [
+   {
+    "title": "User A owns a storage folder with files",
+    "sub": ""
+   },
+   {
+    "title": "User B saves a processing source naming A's folder",
+    "sub": "Only checks that the folder exists",
+    "tone": "bad"
+   },
+   {
+    "title": "The background sweep resolves B's work",
+    "sub": "findAllByFolderId reads every file in the folder",
+    "tone": "bad"
+   },
+   {
+    "title": "A's files are claimed for B's pipeline",
+    "sub": ""
+   }
+  ],
+  "looks": {
+   "title": "What A expects",
+   "value": "Private folder",
+   "sub": "Only A's own automations read it",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "B processes A's files",
+   "sub": "Another user's documents are read",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test aRunOverSomebodyElsesStorageFolderPicksUpNoWork on BASE 02337baa9d and HEAD a8c6a902a7 (PR 8031)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_policy_input_OtherPeoplesStorageFolderDbTest_aRunOverSomebodyElsesStorageFolderPicksUpNoWork.appmap.json",
+   "caption": "**Before** (BASE `02337baa9d`): the sweep lists the files by folder id alone and claims somebody else's files. The test fails.",
+   "notes": {
+    "keep": [
+     "resolve",
+     "findAllByFolderId",
+     "findByIdAndOwner",
+     "claim",
+     "sql:select sf1_0",
+     "sql:select f1_0"
+    ],
+    "title": "Before PR 8031 (BASE 02337baa9d)",
+    "subtitle": "Files are read by folder id with no owner check.",
+    "pageTitle": "Before PR 8031 (BASE 02337baa9d)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "resolve",
+      "kind": "error",
+      "lines": [
+       "Another user's files claimed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/app/proprietary/gold_traces/baseline/appmaps/junit/stirling_software_proprietary_policy_input_OtherPeoplesStorageFolderDbTest_aRunOverSomebodyElsesStorageFolderPicksUpNoWork.appmap.json",
+   "caption": "**After** (HEAD `a8c6a902a7`): the folder is looked up by id *and* owner; it is not B's, so the run is refused and no work is picked up.",
+   "notes": {
+    "keep": [
+     "resolve",
+     "findAllByFolderId",
+     "findByIdAndOwner",
+     "claim",
+     "sql:select sf1_0",
+     "sql:select f1_0"
+    ],
+    "title": "After PR 8031 (HEAD a8c6a902a7)",
+    "subtitle": "The folder must belong to the source's owner.",
+    "pageTitle": "After PR 8031 (HEAD a8c6a902a7)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "resolve",
+      "kind": "ok",
+      "lines": [
+       "Not the owner: no work"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

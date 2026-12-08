@@ -1,0 +1,32 @@
+{
+ "title": "Before PR 8032 (BASE ffca42e5dd)",
+ "subtitle": "The licensed call is metered and refused.",
+ "pageTitle": "Before PR 8032 (BASE ffca42e5dd)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "decide",
+   "kind": "error",
+   "lines": [
+    "Allowance spent: refused"
+   ]
+  }
+ ],
+ "hide": [
+  "categorize",
+  "categorize#1",
+  "classify",
+  "classify#1",
+  "currentPeriod",
+  "currentPeriod#1",
+  "sql:insert into account_link_free_tier_period (anchor_at,period_start,updated_at,id) values (?,?,?,?)",
+  "sql:select ftp1_0.id,ftp1_0.anchor_at,ftp1_0.period_start,ftp1_0.updated_at from account_link_free_tier_period ftp1_0 where ftp1_0.id=?",
+  "sql:select ftuc1_0.category,sum(ftuc1_0.cumulative_units) from account_link_free_tier_usage ftuc1_0 where ftuc1_0.period_start=? group by ftuc1_0.category",
+  "sumUnitsByCategory",
+  "sumUnitsByCategory#1"
+ ],
+ "laneLabels": {},
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

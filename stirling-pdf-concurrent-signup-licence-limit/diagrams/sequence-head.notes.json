@@ -1,0 +1,90 @@
+{
+ "title": "After PR 7806 (HEAD ec1df15b05)",
+ "subtitle": "The licence row is locked before counting: the second signup is refused.",
+ "pageTitle": "Stirling signup race HEAD",
+ "setup": false,
+ "notes": [
+  {
+   "end": "saveUserCore#2",
+   "kind": "ok",
+   "lines": [
+    "Second signup refused",
+    "UserLimitExceededException"
+   ]
+  }
+ ],
+ "hide": [
+  "addAuthority",
+  "addAuthority#1",
+  "afterCommit",
+  "afterCommit#1",
+  "build",
+  "build#1",
+  "build#2",
+  "builder",
+  "builder#1",
+  "builder#2",
+  "calculateMaxAllowedUsers",
+  "calculateMaxAllowedUsers#1",
+  "calculateMaxAllowedUsers#2",
+  "enabled",
+  "enabled#1",
+  "enabled#2",
+  "findByUsernameIgnoreCase",
+  "findByUsernameIgnoreCase#1",
+  "findByUsernameIgnoreCase#2",
+  "findByUsernameIgnoreCase#3",
+  "findByUsernameIgnoreCase#4",
+  "findSettings",
+  "findSettings#1",
+  "findSettings#2",
+  "findSettings#3",
+  "findSettings#4",
+  "findSettingsForUpdate",
+  "findSettingsForUpdate#1",
+  "findSettingsForUpdate#2",
+  "getPattern",
+  "getPattern#1",
+  "getPattern#10",
+  "getPattern#11",
+  "getPattern#12",
+  "getPattern#13",
+  "getPattern#2",
+  "getPattern#3",
+  "getPattern#4",
+  "getPattern#5",
+  "getPattern#6",
+  "getPattern#7",
+  "getPattern#8",
+  "getPattern#9",
+  "isUsernameValid",
+  "isUsernameValid#1",
+  "isUsernameValid#2",
+  "sql:insert into authorities (authority,user_id,id) values (?,?,default)",
+  "sql:insert into user_settings (user_id,setting_key,setting_value) values (?,?,?)",
+  "sql:select u1_0.user_id,u1_0.api_key,u1_0.authenticationtype,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.force_password_change,u1_0.has_completed_initial_setup,u1_0.is_first_login,u1_0.oauth_grandfathered,u1_0.password,u1_0.role_name,u1_0.sso_provider,u1_0.sso_provider_id,u1_0.supabase_auth_id,u1_0.team_id,u1_0.updated_at,u1_0.username from users u1_0 where upper(u1_0.username)=upper(?)",
+  "sql:select uls1_0.id,uls1_0.grandfathered_user_count,uls1_0.grandfathered_user_signature,uls1_0.grandfathering_locked,uls1_0.integrity_salt,uls1_0.license_max_users from user_license_settings uls1_0 where uls1_0.id=?",
+  "sql:select uls1_0.id,uls1_0.grandfathered_user_count,uls1_0.grandfathered_user_signature,uls1_0.grandfathering_locked,uls1_0.integrity_salt,uls1_0.license_max_users from user_license_settings uls1_0 where uls1_0.id=? for update",
+  "team",
+  "team#1",
+  "team#2",
+  "username",
+  "username#1",
+  "username#2",
+  "validateSettingsIntegrity",
+  "validateSettingsIntegrity#1",
+  "validateSettingsIntegrity#2"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/service": {
+   "sub": "UserLicenseSettingsService"
+  },
+  "package:stirling/software/proprietary/security/repository": {
+   "sub": "UserLicenseSettingsRepository"
+  },
+  "package:stirling/software/proprietary/security/service": {
+   "sub": "UserAdmissionDbTest, UserService"
+  }
+ },
+ "expand": []
+}

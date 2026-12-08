@@ -1,0 +1,33 @@
+{
+ "title": "Before PR 7872 (BASE 3ab5f55c1e)",
+ "subtitle": "The user limit ignores the linked team's seats.",
+ "pageTitle": "Before PR 7872 (BASE 3ab5f55c1e)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "calculateMaxAllowedUsers",
+   "kind": "error",
+   "lines": [
+    "Linked team never consulted"
+   ]
+  }
+ ],
+ "hide": [
+  "findSettings",
+  "findSettings#1",
+  "findSettings#2",
+  "invoke",
+  "invoke#1",
+  "invoke#2",
+  "invoke#3",
+  "invoke#4",
+  "validateSettingsIntegrity",
+  "validateSettingsIntegrity#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/service": {
+   "sub": "UserLicenseSettingsService, UserLimitFromLinkedTeamDbTest"
+  }
+ },
+ "expand": []
+}

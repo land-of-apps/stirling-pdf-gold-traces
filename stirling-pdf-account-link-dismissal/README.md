@@ -1,6 +1,37 @@
 # Stirling-PDF: the connect page is told who may approve and who may dismiss
 
-    track          novel, HEAD introduced it (low); blind review of a feature PR
+<!-- cover:start -->
+## At a glance
+
+When a self-hosted Stirling-PDF server is linked to a hosted team, people confirm or dismiss the link on a connect page. PR 7960 tells that page who may approve and who may dismiss. For a re-sign-in request that belongs to one team, the page tells a member of a different team they may approve, and the server then refuses them. Nothing is approved that should not be; the page just offers a button that fails instead of offering the account switch. **Access control, web requests.** Novel, low, introduced by HEAD.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**A member of the pinned team** (HEAD `c7334fa9ed`): the page says they may approve, and the approve endpoint agrees.
+
+![sequence-right-team](diagrams/sequence-right-team.png)
+
+**A member of another team** (HEAD `c7334fa9ed`): `lookup` still says they may approve, but the approve endpoint rejects them because the request is pinned to a different team.
+
+![sequence-other-team](diagrams/sequence-other-team.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          novel, HEAD introduced it (low); blind review of a feature PR
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and a hosted (SaaS) edition
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

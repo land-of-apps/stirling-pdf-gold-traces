@@ -1,0 +1,32 @@
+{
+ "title": "After PR 7846 (HEAD 3ab5f55c1e)",
+ "subtitle": "The owner is fetched in the same query.",
+ "pageTitle": "After PR 7846 (HEAD 3ab5f55c1e)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "findBySessionIdWithParticipants",
+   "kind": "ok",
+   "lines": [
+    "Owner fetched"
+   ]
+  }
+ ],
+ "hide": [
+  "addParticipant",
+  "addParticipant#1",
+  "sql:insert into stored_files (audit_log_content_type,audit_log_filename,audit_log_size_bytes,audit_log_storage_key,content_type,created_at,encryption_key_id,folder_id,history_content_type,history_filename,history_size_bytes,history_storage_key,original_filename,owner_id,file_purpose,size_bytes,storage_key,updated_at,workflow_session_id) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  "sql:insert into users (api_key,authenticationtype,created_at,email,enabled,force_password_change,has_completed_initial_setup,is_first_login,oauth_grandfathered,password,role_name,sso_provider,sso_provider_id,supabase_auth_id,team_id,updated_at,username) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  "sql:insert into workflow_participants (access_role,email,expires_at,last_updated,name,participant_metadata,share_token,status,user_id,workflow_session_id) values (?,?,?,?,?,?,?,?,?,?)",
+  "sql:insert into workflow_sessions (created_at,document_name,due_date,finalized,message,original_file_id,owner_id,owner_email,processed_file_id,session_id,status,updated_at,workflow_metadata,workflow_type) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/workflow/repository": {
+   "sub": "WorkflowSessionFinalisationFetchDbTest, WorkflowSessionRepository"
+  },
+  "package:org/springframework/transaction/interceptor": {
+   "sub": "TransactionInterceptor"
+  }
+ },
+ "expand": []
+}

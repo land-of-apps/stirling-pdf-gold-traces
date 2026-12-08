@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on BASE",
+ "steps": [
+  {
+   "title": "A person with a solo cloud account links their server",
+   "sub": "Their personal team has bought no seats"
+  },
+  {
+   "title": "The hosted service reports max_seats = 1",
+   "sub": "1 is the row's default, not a purchase",
+   "tone": "bad"
+  },
+  {
+   "title": "The server takes 1 as its user limit",
+   "sub": "calculateMaxAllowedUsers uses the hosted number",
+   "tone": "bad"
+  },
+  {
+   "title": "Other people on the server are over the limit",
+   "sub": ""
+  }
+ ],
+ "looks": {
+  "title": "What the owner expects",
+  "value": "Same server",
+  "sub": "Linking should not shrink it",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Limit of 1 user",
+  "sub": "The server is locked down to its owner",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test aSoloCloudAccountDoesNotLockTheInstanceDownToItself on BASE e1f94f711d and HEAD c6a373ad33 (PR 7932)."
+}

@@ -1,6 +1,37 @@
 # Stirling-PDF: the signing session owner is fetched with the session
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+When a signing session is finalised, Stirling-PDF loads the session with its participants and then needs the session's owner. On BASE, the query did not load the owner, so reading it after the query returned failed with a LazyInitializationException. PR 7846 adds the owner to the same query. **Resiliency, SQL.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `bcb2b45022`): one query for the session and participants; reading the owner afterwards raises `LazyInitializationException`.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `3ab5f55c1e`): the same query now joins the owner (and its authorities come back), so the owner can be read after it returns.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and signing workflows
     stack          Java 25, Spring Boot 4.0, Spring Security 7 with JWT and API keys, JPA with H2 by default

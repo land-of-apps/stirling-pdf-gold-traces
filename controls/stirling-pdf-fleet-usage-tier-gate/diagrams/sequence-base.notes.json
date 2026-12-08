@@ -1,0 +1,28 @@
+{
+ "title": "Before PR 7959 (BASE adb8a2f9b9)",
+ "subtitle": "An admin on a normal licence is refused.",
+ "pageTitle": "Before PR 7959 (BASE adb8a2f9b9)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "checkEnterpriseAccess",
+   "kind": "error",
+   "lines": [
+    "Not Enterprise: 403"
+   ]
+  }
+ ],
+ "hide": [],
+ "laneLabels": {
+  "package:stirling/software/proprietary/controller/api": {
+   "sub": "FleetUsageLicenceTierTest"
+  },
+  "package:org/springframework/security/authorization/method": {
+   "sub": "AuthorizationManagerBeforeMethodInterceptor"
+  },
+  "package:stirling/software/proprietary/security/config": {
+   "sub": "EnterpriseEndpointAspect"
+  }
+ },
+ "expand": []
+}

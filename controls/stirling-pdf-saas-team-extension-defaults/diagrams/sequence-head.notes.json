@@ -1,0 +1,51 @@
+{
+ "title": "After PR 7932 (HEAD c6a373ad33)",
+ "subtitle": "The server keeps the larger of its own limit and the hosted one.",
+ "pageTitle": "After PR 7932 (HEAD c6a373ad33)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "calculateMaxAllowedUsers",
+   "kind": "ok",
+   "lines": [
+    "Own limit kept"
+   ]
+  }
+ ],
+ "hide": [
+  "findCredential",
+  "findCredential#1",
+  "findSettings",
+  "findSettings#1",
+  "findSettings#2",
+  "findSettings#3",
+  "get",
+  "get#1",
+  "initializeGrandfatheredCount",
+  "initializeGrandfatheredCount#1",
+  "invoke",
+  "invoke#1",
+  "invoke#10",
+  "invoke#11",
+  "invoke#12",
+  "invoke#2",
+  "invoke#3",
+  "invoke#4",
+  "invoke#5",
+  "invoke#6",
+  "invoke#7",
+  "invoke#8",
+  "invoke#9",
+  "sql:select uls1_0.id,uls1_0.grandfathered_user_count,uls1_0.grandfathered_user_signature,uls1_0.grandfathering_locked,uls1_0.integrity_salt,uls1_0.license_max_users from user_license_settings uls1_0 where uls1_0.id=?",
+  "validateSettingsIntegrity",
+  "validateSettingsIntegrity#1"
+ ],
+ "laneLabels": {
+  "package:stirling/software/proprietary/service": {
+   "sub": "UserLicenseSettingsService, UserLimitFromASmallLinkedTeamDbTest"
+  }
+ },
+ "expand": [
+  "package:stirling/software/proprietary/accountlink"
+ ]
+}

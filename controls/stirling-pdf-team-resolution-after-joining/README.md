@@ -1,6 +1,37 @@
 # Stirling-PDF: which team a person's pages belong to once they have joined another team
 
-    track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
+<!-- cover:start -->
+## At a glance
+
+On the hosted service a person can belong to more than one team, and their account records which team they are billed against. On BASE, the pages and checks picked the person's oldest team membership instead, so after joining another team they saw and acted for the wrong team, including the leadership check for linking a server. PR 7797 resolves the team from the account's own team id. **Access control, billing, SQL.** Control case: the defect is on BASE and HEAD fixes it.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `235d8fde37`): the resolver takes the person's oldest membership. The test fails.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `815d655bae`): `UserTeamResolver` reads the account's team id and the membership for that team, and checks leadership there.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, defect on BASE fixed by HEAD; blind review of a feature PR, the finding is what the PR fixes
     upstream       Stirling-Tools/Stirling-PDF
     what it is     PDF toolbox with a web editor, an admin portal, licence tiers, and a hosted
                    service that self-hosted instances can link themselves to
